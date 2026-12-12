@@ -38,6 +38,7 @@ final class WidgetSnapshot {
         if(!p.optBoolean("done",false))return;
         ZoneId z=ZoneId.systemDefault();
         WeekEstimator w=new WeekEstimator(now,z,p.getString("from"),p.getString("to"),p.optInt("min",45));
+        w.daytime(p.optString("dayMode","ask"),p.optString("workFrom","09:00"),p.optString("workTo","18:00"));
         JSONArray edits=p.optJSONArray("edits");
         for(int i=0;edits!=null&&i<edits.length();i++){
             JSONObject o=edits.getJSONObject(i);
@@ -77,7 +78,7 @@ final class WidgetSnapshot {
             week.put(a);
         }
         String description=title+" "+stamp+" "+value+" "+note;
-        String output=new JSONObject().put("title",title).put("light",appearance.optBoolean("light",false))
+        String output=new JSONObject().put("title",title).put("light",SleepEtchApp.isLight(context))
           .put("value",value).put("note",note).put("week",week).put("date",stamp)
           .put("pending",w.pending>0).put("description",description).toString();
         // A simultaneous manual correction always wins.

@@ -35,7 +35,7 @@ public final class MainActivity extends Activity {
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
         web=new WebView(this);
         frame.addView(web);
-        web.setBackgroundColor(Color.rgb(10,19,37));
+        web.setBackgroundColor(SleepEtchApp.isLight(this)?Color.rgb(239,247,248):Color.rgb(10,19,37));
         if(android.os.Build.VERSION.SDK_INT>=35) {
             frame.setOnApplyWindowInsetsListener((v,w)->{
                 android.graphics.Insets i=w.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
@@ -73,11 +73,15 @@ public final class MainActivity extends Activity {
             web.evaluateJavascript("if(!stage && !modal){if(demo)run('leave'); run('tab:home')}",null);
         }
     }
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        if(loaded)web.evaluateJavascript("syncSystem()",null);
+    }
     @Override protected void onResume() {
         super.onResume();
         active=true;
         opened=System.currentTimeMillis();
-        if(loaded) { web.evaluateJavascript("syncLocale()",null); refresh(); }
+        if(loaded) { web.evaluateJavascript("syncSystem()",null); refresh(); }
     }
     @Override protected void onPause() { active=false; super.onPause(); }
     @Override protected void onDestroy() {
@@ -132,7 +136,7 @@ public final class MainActivity extends Activity {
                 try{
                     Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT)
                       .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-                      .putExtra(Intent.EXTRA_TITLE,"Yeji-"+java.time.LocalDate.now()+".json");
+                      .putExtra(Intent.EXTRA_TITLE,"SleepEtch-"+java.time.LocalDate.now()+".json");
                     startActivityForResult(intent,341);
                 }catch(Exception e){pendingFile().delete();notifyResult("exportFail");}
             });
@@ -162,6 +166,9 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public boolean systemLight() {
+            return SleepEtchApp.systemLight(MainActivity.this);
+        }
         @JavascriptInterface public String locales(){
             return android.os.LocaleList.getDefault().toLanguageTags();
         }

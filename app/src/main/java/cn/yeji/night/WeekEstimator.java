@@ -44,6 +44,22 @@ final class WeekEstimator {
         }
         return sum;
     }
+    String dayMode="ask";
+    LocalTime workFrom,workTo;
+    void daytime(String mode,String start,String end){
+        dayMode=mode;
+        workFrom=LocalTime.parse(start);
+        workTo=LocalTime.parse(end);
+    }
+    boolean atWork(Period p){
+        if(!"work".equals(dayMode) || workFrom.equals(workTo))return false;
+        LocalDate day=date(p.a);
+        for(int i=-1;i<=0;i++){
+            if(p.a>=epoch(day.plusDays(i),workFrom) &&
+                p.b<=epoch(day.plusDays(i+(workTo.isBefore(workFrom)?1:0)),workTo))return true;
+        }
+        return false;
+    }
     boolean covered(Period r){
         for(Period e:edits)if(e.overlaps(r))return true;
         return false;
@@ -68,7 +84,7 @@ final class WeekEstimator {
                 Period next=new Period(a,t,REVIEW);
                 next.block=block; next.dark=off>=0 && off-last<=15*M;next.strong=k!=1;
                 if(prev!=null && next.dark && prev.block==block && a-prev.b<=5*M && t-prev.a<=16*H
-                  && !covered(prev) && !covered(next) &&
+                  && !atWork(prev) && !atWork(next) && !covered(prev) && !covered(next) &&
                   (typical(prev.a,t)>=(t-prev.a)*0.4 || Math.max(prev.b-prev.a,span)>=3*H)){
                     prev.b=t;prev.strong=next.strong;
                 }else gaps.add(next);
@@ -89,7 +105,10 @@ final class WeekEstimator {
         for(Period p:gaps){
             if(covered(p))continue;
             long duration=p.b-p.a;
-            if(duration>=3*H&&duration<=13*H&&p.strong&&p.dark&&typical(p.a,p.b)>=duration/2.0)p.kind=SLEEP;
+            long usual=typical(p.a,p.b);
+            if(atWork(p))p.kind=IDLE;
+            else if(duration<=13*H && p.strong && p.dark &&
+                    ((duration>=3*H && usual>=duration/2.0) || ("nap".equals(dayMode) && usual==0)))p.kind=SLEEP;
             add(p);
         }
         for(Period p:edits)add(p);

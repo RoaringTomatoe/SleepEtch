@@ -59,15 +59,17 @@ public class Widgets extends AppWidgetProvider {
             if(width<60)width=wide?310:150;
             if(height<50)height=150;
             JSONObject data=new JSONObject(c.getSharedPreferences("user",0).getString("widget","{}"));
+            // Re-evaluate the color scheme even if this is a cached widget summary.
+            data.put("light",SleepEtchApp.isLight(c));
             RemoteViews rv=new RemoteViews(c.getPackageName(),R.layout.widget);
             Bitmap picture=paint(c,wide,Math.min(530,width),Math.min(280,height),data);
             rv.setImageViewBitmap(R.id.face,picture);
-            rv.setContentDescription(R.id.face,data.optString("description","夜迹"));
+            rv.setContentDescription(R.id.face,data.optString("description",c.getString(R.string.app_name)));
             Intent i=new Intent(c,MainActivity.class).setAction("cn.yeji.night.OPEN")
               .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
             rv.setOnClickPendingIntent(R.id.face,PendingIntent.getActivity(c,id,i,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
             m.updateAppWidget(id,rv);
-        }catch(Exception e){android.util.Log.w("Yeji","Widget could not be rendered",e);}
+        }catch(Exception e){android.util.Log.w("SleepEtch","Widget could not be rendered",e);}
     }
     private static Bitmap scene(Context c,boolean light)throws IOException{
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();

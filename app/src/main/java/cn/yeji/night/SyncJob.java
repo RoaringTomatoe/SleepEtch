@@ -20,7 +20,7 @@ public final class SyncJob extends JobService {
                 s.scan(0,false);
                 if(s.successful && Widgets.present(this))WidgetSnapshot.rebuild(this,s,s.readAt);
             } }
-            catch(Exception e) { android.util.Log.w("Yeji","Background refresh failed: "+e.getClass().getSimpleName()); }
+            catch(Exception e) { android.util.Log.w("SleepEtch","Background refresh failed: "+e.getClass().getSimpleName()); }
             finally { jobFinished(params,false); }
         });
         return true;
