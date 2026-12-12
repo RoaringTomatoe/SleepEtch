@@ -1,0 +1,14 @@
+.gradle/
+.idea/
+local.properties
+build/
+**/build/
+*.apk
+*.idsig
+*.jks
+*.p12
+*.keystore
+__pycache__/
+Yeji-Preview.html
+*.db
+Yeji-*.json
