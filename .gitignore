@@ -9,6 +9,8 @@ build/
 *.p12
 *.keystore
 __pycache__/
-Yeji-Preview.html
+SleepEtch-Preview.html
 *.db
+SleepEtch-*.json
 Yeji-*.json
+Yeji-Preview.html
