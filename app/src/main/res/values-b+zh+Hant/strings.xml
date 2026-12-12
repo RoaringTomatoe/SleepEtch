@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">夜跡</string>
+    <string name="widget_day">夜跡 · 今天</string>
+    <string name="widget_week">夜跡 · 近七天</string>
+</resources>
