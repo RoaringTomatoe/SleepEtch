@@ -18,7 +18,7 @@ try{
   for(let i=0;i<250;i++){
     const [from,to]=[['23:00','08:00'],['00:45','07:30'],['08:30','16:00'],['21:00','05:00']][i%4];
     const now=[new Date(2026,2,10,19),new Date(2026,10,3,18),new Date(2026,2,31,21),new Date(2026,9,27,22)][i%4].getTime();
-    const p={from,to,min:[20,30,45,60,90][i%5],edits:[]},events=[];
+    const p={from,to,min:[20,30,45,60,90][i%5],edits:[],dayMode:['ask','work','nap'][i%3],workFrom:i%2?'09:00':'21:00',workTo:i%2?'18:00':'06:00'},events=[];
     for(let t=now-9*24*H;t<now;){
      events.push([t,[7,1,7,18,8][rnd(5)]]);
      if(rnd(3))events.push([t+rnd(150)*1000,16]);
@@ -36,7 +36,7 @@ try{
     const week=Array.from({length:7},(_,j)=>Trace.summary(rows,local(now,j-6,'12:00')).total??-1);
     const d=Trace.summary(rows,now);
     expected.push(JSON.stringify(week)+'|'+d.all.filter(r=>r.kind==='ask').length+'|'+(d.main?[d.main.a,d.main.b].join(','):'-'));
-    cases.push([now,tz,from,to,p.min,p.edits.length,...p.edits.flatMap(r=>[r.a,r.b,{sleep:1,ask:2,standby:0}[r.kind],r.origA,r.origB]),...events.flat()].join(' '));
+    cases.push([now,tz,from,to,p.min,p.dayMode,p.workFrom,p.workTo,p.edits.length,...p.edits.flatMap(r=>[r.a,r.b,{sleep:1,ask:2,standby:0}[r.kind],r.origA,r.origB]),...events.flat()].join(' '));
   }
  }
  const result=execFileSync('java',['-cp',dir,'cn.yeji.night.Parity'],{input:cases.join('\n'),encoding:'utf8'}).trim().split('\n');

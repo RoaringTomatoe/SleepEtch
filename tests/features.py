@@ -2,7 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json,os,tempfile
-url=(Path(__file__).resolve().parents[1]/'Yeji-Preview.html').as_uri()
+url=(Path(__file__).resolve().parents[1]/'SleepEtch-Preview.html').as_uri()
 with sync_playwright() as pl:
     b=pl.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     p=b.new_page(viewport={'width':360,'height':780},locale='zh-TW')

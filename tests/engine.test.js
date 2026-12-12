@@ -84,3 +84,35 @@ test('增量编码可还原同一秒发生的多种事件',()=>{
  const expanded=decode([t(-2)/1000,7,0,16,9*3600,18]);
  assert.deepEqual(expanded,original);assert.deepEqual(get(expanded),get(original))
 });
+
+const shift={...p,dayMode:'work',workFrom:'09:00',workTo:'18:00'};
+const naps={...p,dayMode:'nap'};
+test('完整工作间隔含首尾，默认待机且无待确认',()=>{
+ const r=get(night(9,18),shift);assert.equal(r[0].kind,'standby');
+ assert.equal(summary(r,base).total,null);
+ assert.equal(get(night(8,12),shift)[0].kind,'ask');
+});
+test('跨午夜工作，正常睡眠仍可计算',()=>{
+ const w={...shift,workFrom:'20:00',workTo:'04:00'};
+ assert.equal(get(night(-2,3),w)[0].kind,'standby');
+ assert.equal(get(night(0,8),shift)[0].kind,'sleep')
+});
+test('午睡遵循最短时长、息屏及强交互，不将被动前台切换当作醒来',()=>{
+ assert.equal(get(night(13,14),naps)[0].kind,'sleep');
+ assert.equal(get([use(13),use(14)],naps)[0].kind,'ask');
+ assert.equal(get([use(13),lock(13),[t(14),15],[t(14)+1000,1]],naps)[0].kind,'ask');
+ assert.equal(get(night(13,13.5),naps).length,0);
+ assert.equal(get(night(13,13.5),{...naps,min:30})[0].kind,'sleep');
+ assert.equal(get(night(0,1),naps)[0].kind,'ask')
+});
+test('工作与午睡的改选都优先于自动记录',()=>{
+ for(const [mode,kind] of [[shift,'sleep'],[naps,'standby']]){
+  const rows=get(night(12,13),{...mode,edits:[{a:t(12),b:t(13),kind,fixed:true}]});
+  assert.equal(rows.length,1);assert.equal(rows[0].kind,kind)
+ }
+});
+test('上班前的睡眠与紧接着的工作待机不合并',()=>{
+ const r=get([...night(0,9),[t(9,2),16],unlock(13)],shift);
+ assert.deepEqual(r.map(x=>x.kind),['standby','sleep']);
+ assert.equal(summary(r,base).total,540)
+});

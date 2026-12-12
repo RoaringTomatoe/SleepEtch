@@ -7,7 +7,7 @@ with sync_playwright() as pl:
     p.set_default_timeout(2500)
     errors=[]
     p.on('pageerror',lambda err:errors.append(err))
-    p.goto((Path(__file__).resolve().parents[1]/'Yeji-Preview.html').as_uri())
+    p.goto((Path(__file__).resolve().parents[1]/'SleepEtch-Preview.html').as_uri())
     def act(k):p.locator('[data-act="'+k+'"]').first.click()
     act('toggle')
     act('tab:settings')
@@ -22,7 +22,7 @@ with sync_playwright() as pl:
     act('language');act('lang:0')
     assert p.input_value('#from')=='01:05'
     assert '第一时间' in p.locator('.intro').inner_text()
-    act('next');act('next')
+    act('next');act('next');act('next')
     assert p.evaluate("prefs.from==='01:05'")
     for w in [320,393]:
         p.set_viewport_size({'width':w,'height':810})
@@ -51,11 +51,11 @@ with sync_playwright() as pl:
               run('date');check('dates');closeSheet();
               run('tab:trend');run('period:7');check('7d');run('period:30');check('30d');
               run('tab:settings');check('settings');
-              for(const a of ['night','export','info','schedule','threshold','pending','clear','language']){
+              for(const a of ['daytime','night','export','info','schedule','threshold','pending','clear','language']){
                 run(a);check(a);closeSheet();
               }
-              run('guide');check('onboarding');run('next');check('practice');
-              stage=3;render();check('grant');stage=0;guideOnly=false;
+              run('guide');check('onboarding');run('next');check('daytime');run('mode:work');check('working');run('next');check('practice');
+              stage=4;render();check('grant');stage=0;guideOnly=false;
             }
           }
           return problems;

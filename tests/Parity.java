@@ -10,6 +10,7 @@ public class Parity {
      StringTokenizer tokens=new StringTokenizer(line);
      WeekEstimator w=new WeekEstimator(Long.parseLong(tokens.nextToken()),ZoneId.of(tokens.nextToken()),
           tokens.nextToken(),tokens.nextToken(),Integer.parseInt(tokens.nextToken()));
+     w.daytime(tokens.nextToken(),tokens.nextToken(),tokens.nextToken());
      int count=Integer.parseInt(tokens.nextToken());
      for(int i=0;i<count;i++){
        WeekEstimator.Period p=new WeekEstimator.Period(Long.parseLong(tokens.nextToken()),Long.parseLong(tokens.nextToken()),Integer.parseInt(tokens.nextToken()));
