@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">SleepEtch</string>
+    <string name="widget_day">SleepEtch · 1d</string>
+    <string name="widget_week">SleepEtch · 7d</string>
+</resources>
