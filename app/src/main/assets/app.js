@@ -2,7 +2,7 @@
 const {M,H,D,date,hhmm,local,summary}=Trace;
 const $=id=>document.getElementById(id);
 const native=typeof Night!=='undefined';
-const defaults=()=>({from:'23:00',to:'08:00',min:45,nights:{},edits:[],done:false});
+const defaults=()=>({from:'23:00',to:'08:00',min:45,dayMode:'ask',workFrom:'09:00',workTo:'18:00',nights:{},edits:[],done:false});
 const paths={
  export:'M12 3v12M7 10l5 5 5-5M4 16v4h16v-4',
  globe:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',
@@ -30,6 +30,7 @@ function big(n) {return n==null?`<div class="big">— <span>${tr('none')}</span>
 const duration=r=>Math.round((r.b-r.a)/M);
 let demo=!native, prefs, now=Date.now(), focus=now, events=[], rows=[], access=false, ready=false;
 let tab='home',period=7,stage=0,draft={},modal='',fresh=true,busy=true,failed=false,real=null,guideOnly=false;
+let dayDraft;
 let timer,mutedUntil=0,selected=null,resetting=false;
 const app=$('app'), layer=$('layer');
 
@@ -92,7 +93,7 @@ function publish(){
 }
 function pack(){
  return JSON.stringify({calculatedAt:now,language:languages[language][0],followSystem:autoLanguage,
-   light,periods:rows,days:Array.from({length:30},(_,i)=>{
+   light,theme,periods:rows,days:Array.from({length:30},(_,i)=>{
      const t=local(now,i-29,'12:00');
      return {date:date(t),sleepMinutes:summary(rows,t).total}
    })})
@@ -100,7 +101,7 @@ function pack(){
 function exportLocal(){
  if(native && !demo){Night.exportAll(pack());return}
  const file=new Blob([JSON.stringify({demo:true,preferences:prefs,history:JSON.parse(pack()),events},null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Yeji-demo.json';
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='SleepEtch-demo.json';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function syncLocale(){
@@ -112,7 +113,16 @@ function syncLocale(){
    render();publish();
  }
 }
+function syncSystem(){
+ const next=theme==='auto'?systemLight():theme==='day';
+ if(next!==light){
+  preserveInput();light=next;applyLook(false);render();publish();
+ }
+ syncLocale();
+}
 window.addEventListener('languagechange',syncLocale);
+if(darkMedia.addEventListener)darkMedia.addEventListener('change',syncSystem);
+else if(darkMedia.addListener)darkMedia.addListener(syncSystem);
 
 function recalc(){
   if(!prefs.nights)prefs.nights={};
@@ -217,13 +227,14 @@ function settings(){
   return `<header><h1>${tr('settings')}</h1>${logo()}</header>
   ${appearance()}${demo?menu('moon',tr('previewNight'),'night'):''}${demo?'<p class="tip">'+tr('samples')+'</p>':''}
   ${title(tr('recognition'))}<div class="group">${menu('clock',tr('schedule'),'schedule',prefs.from+' – '+prefs.to)}
+  ${menu('standby',tr('daytime'),'daytime',prefs.dayMode==='work'?prefs.workFrom+' – '+prefs.workTo:tr(prefs.dayMode==='nap'?'autoNap':'askFirst'))}
   ${menu('ask',tr('interval'),'threshold',prefs.min+' '+tr('minutes'))}
   ${menu('edit',tr('queue'),'pending',rows.filter(r=>r.kind==='ask').length+'')}</div>
   ${title(tr('help'))}<div class="group">
   ${!demo?menu('shield',tr('access'),'grant',access?tr('allowed'):tr('denied'))+(access?menu('sync',tr('latest'),'sync',ready&&!failed?hhmm(now):tr('tryAgain')):''):''}
   ${menu('book',tr('guide'),'guide')+menu('moon',tr('info'),'info')+menu('export',tr('export'),'export','JSON')+menu('trash',demo?tr('resetDemo'):tr('allClear'),'clear')}
   </div>${native?btn(demo?'leave':'demo',demo?tr('return'):tr('tryDemo'),'soft'):btn('guide',tr('guide'),'soft')}
-  <div class="nudge">${tr('brand')} 0.3.1 · ${tr('local')}</div>`
+  <div class="nudge">${tr('fullTitle')} 0.4.0 · ${tr('local')}</div>`
 }
 function times(a,b){
  return `<div class="when"><label>${tr('bed')}<input aria-label="${tr('bed')}" type="time" id="from" value="${a}"></label><label>${tr('morning')}<input aria-label="${tr('morning')}" type="time" id="to" value="${b}"></label></div>`
@@ -233,22 +244,59 @@ function getTimes(){
  if(!from||!to||from===to){tell(tr('different'));return null}
  return {from,to}
 }
+// The first step previews the chosen language before persisting it.
+function welcome(){
+ const [code,name]=languages[language];
+ const choice=icon('globe')+'<span class="grow"><strong lang="'+code+'">'+name+'</strong><small>'+
+    (autoLanguage?tr('system'):tr('language'))+'</small></span>'+icon('down');
+ return `<header>${logo()}<small>1 / 5</small></header>
+  <section class="welcome">
+    <h1 aria-live="polite">${tr('languageQuestion')}</h1>
+    <p class="muted">${tr('languageHint')}</p>
+    ${btn('language',choice,'locale-choice')}
+    ${btn('confirmLanguage',tr('languageConfirm')+icon('right'),'primary accept')}
+  </section>`;
+}
+function dayPrefs(p){
+ return {dayMode:p.dayMode||'ask',workFrom:p.workFrom||'09:00',workTo:p.workTo||'18:00'}
+}
+function readWork(d){
+ if($('workFrom')){d.workFrom=$('workFrom').value;d.workTo=$('workTo').value}
+}
+function validDay(d){
+ readWork(d);
+ if(d.dayMode==='work'&&(!d.workFrom||!d.workTo||d.workFrom===d.workTo)){tell(tr('different'));return false}
+ if(!d.workFrom||!d.workTo||d.workFrom===d.workTo){d.workFrom='09:00';d.workTo='18:00'}
+ return true
+}
+function daytime(d){
+ const choice=(mode,label,desc)=>`<button type="button" class="day-option" aria-pressed="${d.dayMode===mode}" data-act="mode:${mode}"><span class="select-mark">${d.dayMode===mode?icon('check'):''}</span><span class="grow">${tr(label)}<small>${tr(desc)}</small></span></button>`;
+ return `<div class="day-choices">${choice('work','fixedWork','workHint')}
+ ${d.dayMode==='work'?`<div class="when work-hours"><label>${tr('begin')}<input id="workFrom" type="time" value="${d.workFrom}"></label><label>${tr('end')}<input id="workTo" type="time" value="${d.workTo}"></label></div>`:''}
+ ${choice('nap','mayNap','napHint')}${choice('ask','askFirst','askHint')}</div>`;
+}
+function openDaytime(){
+ show(sheetHead(tr('daytime'))+daytime(dayDraft)+btn('saveDay',tr('save'),'primary'),'daytime')
+}
 function guide(){
+ if(stage===-1)return welcome();
  const first=stage===1;
  let body;
  if(first){
    body=`<h1>${tr('question')}</h1><p class="muted">${tr('fit')}</p>${times(draft.from,draft.to)}
    <small>${tr('flexible')}</small>${btn('next',tr('next'),'primary')}`
  } else if(stage===2){
+   body=`<h1>${tr('daytime')}</h1>${daytime(draft)}${btn('next',tr('next'),'primary')}`;
+ } else if(stage===3){
    body=`<h1>${tr('ask')}</h1><p class="muted">${tr('intro2')}</p>
    <div class="spacer"></div>${btn('practice',`<span class="stamp">${icon('standby')}</span><span class="grow"><strong>13:05 – 14:13</strong><small>${tr('idle')} · ${tr('practice')}</small></span><span>${lengthText(68)}</span>`,'record standby')}
    <p class="mint">${tr('practiceHelp')}</p>${btn('next',guideOnly||demo?tr('done'):tr('continue'),'primary')}`;
  } else {
-   body=`<h1>${tr('enable')}</h1><p class="muted">${tr('permit')}</p>
+   body=`<h1>${tr('enable')}</h1><p class="muted">${tr('permit',languages[resolveSystem()][0].startsWith('zh')?messages.brand[resolveSystem()]:'SleepEtch')}</p>
    <p class="tip">${tr('privacy')}</p>
    ${btn('allow',tr('allow'),'primary')+btn('skip',tr('skip'),'cancel')}`
  }
- return `<header>${logo()}<div class="cluster">${tool('globe','language',tr('language'))+tool(light?'moon':'sun','toggle',tr('theme'))}<small>${stage} / ${guideOnly||demo?2:3}</small></div></header><div class="intro"><small class="mint">${first?tr('schedule'):stage===2?tr('longpress'):tr('access')}</small>${body}</div>`
+ return `<header>${logo()}<div class="cluster">${tool('globe','language',tr('language'))+tool(light?'moon':'sun','toggle',tr('theme'))}<small>${guideOnly||demo?stage:stage+1} / ${guideOnly||demo?3:5}</small></div></header><div class="intro${stage===2?' daytime-step':''}"><small class="mint">${first?tr('schedule'):stage===2?tr('recognition'):stage===3?tr('longpress'):tr('access')}</small>${body}</div>`
 }
 function render(){
   document.body.classList.toggle('flat',!stage&&tab!=='home');
@@ -304,7 +352,7 @@ function help(){
 }
 function goBack(){
  if(modal){closeSheet();return true}
- if(stage>1){stage--;render();return true}
+ if(stage>1){preserveInput();stage--;render();window.scrollTo(0,0);return true}
  if(stage&&guideOnly){stage=0;guideOnly=false;render();return true}
  if(tab!=='home'){tab='home';focus=now;render();return true}
  if(demo&&native){run('leave');return true}
@@ -314,7 +362,10 @@ function run(action){
   const [a,v]=action.split(':');
   switch(a){
     case 'language':preserveInput();pickLanguage();break;
-    case 'lang':autoLanguage=v==='auto';language=autoLanguage?resolveSystem():Number(v);closeSheet();applyLook(true);render();publish();break;
+    case 'confirmLanguage':
+      if(stage!==-1)break;
+      languageConfirmed=true;applyLook(true);stage=1;render();window.scrollTo(0,0);break;
+    case 'lang':autoLanguage=v==='auto';language=autoLanguage?resolveSystem():Number(v);closeSheet();applyLook(stage!==-1);render();publish();break;
     case 'night':{
       const end=local(focus,0,prefs.to);
       chooseNight({start:local(end,prefs.from>prefs.to?-1:0,prefs.from),end,key:date(end)},false);break
@@ -329,7 +380,7 @@ function run(action){
     case 'export':
       show(sheetHead(tr('export'))+'<p>'+tr('exportHint')+'</p><div class="choice">'+btn('close',tr('cancel'),'soft')+btn('write',tr('save'),'primary')+'</div>','export');break;
     case 'write':closeSheet();fresh=false;exportLocal();break;
-    case 'toggle':case 'look':preserveInput();light=a==='toggle'?!light:v==='day';applyLook(true);render();publish();break;
+    case 'toggle':case 'look':preserveInput();theme=a==='toggle'?(light?'night':'day'):v;light=theme==='auto'?systemLight():theme==='day';applyLook(true);render();publish();break;
     case 'tab':tab=v==='day'?'home':v;if(v==='home')focus=now;render();window.scrollTo(0,0);break;
     case 'sync':
       if(demo){tell(tr('samples'));break}
@@ -375,11 +426,22 @@ function run(action){
     }
     case 'threshold':show(sheetHead(tr('interval'))+'<p>'+tr('threshold')+'</p><div class="spacer"></div>'+[20,30,45,60,90].map(n=>btn('min:'+n,'<span class="grow">'+n+' '+tr('minutes')+'</span>'+(n===prefs.min?icon('check'):''),'listrow')).join(''),'threshold');break;
     case 'min':prefs.min=Number(v);save();closeSheet();recalc();render();break;
-    case 'guide':draft={from:prefs.from,to:prefs.to};guideOnly=true;stage=1;render();window.scrollTo(0,0);break;
+    case 'daytime':dayDraft=dayPrefs(prefs);openDaytime();break;
+    case 'mode':{
+      const d=modal==='daytime'?dayDraft:draft;
+      readWork(d);d.dayMode=v;
+      if(modal==='daytime')openDaytime();else render();
+      break
+    }
+    case 'saveDay':
+      if(!validDay(dayDraft))return;
+      Object.assign(prefs,dayPrefs(dayDraft));save();closeSheet();recalc();render();break;
+    case 'guide':draft={from:prefs.from,to:prefs.to,...dayPrefs(prefs)};guideOnly=true;stage=1;render();window.scrollTo(0,0);break;
     case 'next':
-      if(stage===1){const t=getTimes();if(!t)return;draft=t;stage=2}
+      if(stage===1){const t=getTimes();if(!t)return;Object.assign(draft,t);stage=2}
+      else if(stage===2){if(!validDay(draft))return;stage=3}
       else if(demo||guideOnly)return finishSetup(false);
-      else stage=3;
+      else stage=4;
       render();window.scrollTo(0,0);break;
     case 'practice':tell(tr('holdHalf'));break;
     case 'practiceDone':closeSheet();tell(tr('practiced'));break;
@@ -418,7 +480,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack()});
 if(demo)initDemo(false);
 else{
   prefs=defaults();try{Object.assign(prefs,JSON.parse(Night.state()||'{}'))}catch(e){}
-  if(!prefs.done){stage=1;draft={from:prefs.from,to:prefs.to}}
+  if(!prefs.done){stage=languageConfirmed?1:-1;draft={from:prefs.from,to:prefs.to,...dayPrefs(prefs)}}
   render();
 }
 

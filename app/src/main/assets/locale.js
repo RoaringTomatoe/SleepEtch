@@ -13,12 +13,19 @@ function resolveSystem(input){
  }
  return 2;
 }
-let autoLanguage=true,language=resolveSystem(),light=typeof Night==='undefined';
+const darkMedia=window.matchMedia('(prefers-color-scheme: dark)');
+function systemLight(){
+ return typeof Night!=='undefined' && typeof Night.systemLight==='function'?Night.systemLight():!darkMedia.matches;
+}
+let autoLanguage=true,language=resolveSystem(),theme='auto',light=systemLight(),languageConfirmed=false;
 try{
  const style=JSON.parse((typeof Night!=='undefined'?Night.appearance():localStorage.getItem('yeji-look'))||'{}');
  const id=languages.findIndex(pair=>pair[0]===style.lang);
  if(id>=0){language=id;autoLanguage=false;}
- if(typeof style.light==='boolean')light=style.light;
+ // Older builds persisted a resolved color even on language changes.
+ if(style.theme==='day'||style.theme==='night')theme=style.theme;
+ light=theme==='auto'?systemLight():theme==='day';
+ languageConfirmed=style.languageConfirmed===true;
 }catch(e){}
 function tr(key,n){
  const s=messages[key][language];
@@ -30,12 +37,12 @@ function applyLook(persist){
  document.documentElement.lang=loc;
  document.documentElement.classList.toggle('light',light);
  document.documentElement.classList.toggle('wide',language!==0&&language!==1);
- document.title=tr('brand');
+ document.title=tr('fullTitle');
  monthFormat=new Intl.DateTimeFormat(loc,{month:'short',day:'numeric'});
  weekFormat=new Intl.DateTimeFormat(loc,{weekday:'short'});
  shortFormat=new Intl.DateTimeFormat(loc,{weekday:'narrow'});
  document.getElementById('sky').style.backgroundImage='url('+(light?daylight():landscape())+')';
- const data=JSON.stringify({lang:autoLanguage?"auto":loc,light});
+ const data=JSON.stringify({lang:autoLanguage?"auto":loc,theme,light,languageConfirmed});
  if(typeof Night!=='undefined'){
    if(typeof Night.look==='function') Night.look(light,persist?data:'');
  }else if(persist){try{localStorage.setItem('yeji-look',data)}catch(e){}}
@@ -45,12 +52,13 @@ function pickLanguage(){
    btn('lang:'+i,'<span lang="'+code+'">'+name+'</span>'+(!autoLanguage&&language===i?icon('check'):''),!autoLanguage&&language===i?'chosen':'')).join('')+'</div>','language');
 }
 function appearance(){
- return '<div class="appearance"><div class="chips">'+
-   btn('look:day',icon('sun')+tr('day'),light?'active':'')+
-   btn('look:night',icon('moon')+tr('night'),light?'':'active')+'</div>'+
+ return '<div class="appearance"><div role="group" aria-label="'+tr('theme')+'" class="chips scheme">'+
+   ['auto','day','night'].map(mode=>'<button data-act="look:'+mode+'" aria-pressed="'+(mode===theme)+'" class="'+(mode===theme?'active':'')+'">'+
+     (mode==='auto'?tr('themeAuto'):icon(mode==='day'?'sun':'moon')+tr(mode))+'</button>').join('')+'</div>'+
    menu('globe',tr('language'),'language',autoLanguage?tr('system'):languages[language][1])+'</div>';
 }
 function preserveInput(){
- if(stage===1 && $('from') && $('to'))draft={from:$('from').value,to:$('to').value}
+ if(stage===1 && $('from') && $('to'))Object.assign(draft,{from:$('from').value,to:$('to').value})
+ if(stage===2)readWork(draft)
 }
 applyLook(false);

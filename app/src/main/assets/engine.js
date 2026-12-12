@@ -21,6 +21,13 @@ const Trace = (function(){
     }
     return sum;
   }
+  function atWork(a,b,p){
+    if(p.dayMode!=='work'||!p.workFrom||!p.workTo||p.workFrom===p.workTo)return false;
+    for(const day of [-1,0]){
+      if(a>=local(a,day,p.workFrom)&&b<=local(a,day+Number(p.workTo<p.workFrom),p.workTo))return true;
+    }
+    return false;
+  }
   function detect(input,p,now) {
     let last=null,off=null,locked=false,block=0,screenOff=false;
     const gaps=[], min=p.min*M;
@@ -36,7 +43,7 @@ const Trace = (function(){
           const item={a,b:t,block,dark:off!==null && off-last<=15*M,strong:k!==1,checks:0};
           const prev=gaps[gaps.length-1];
           // Bridge a brief phone check, but never bridge a reboot or two separate daytime naps.
-          if(prev && item.dark && prev.block===block && a-prev.b<=5*M && t-prev.a<=16*H &&
+          if(prev && item.dark && !atWork(prev.a,prev.b,p) && !atWork(item.a,t,p) && prev.block===block && a-prev.b<=5*M && t-prev.a<=16*H &&
               !(p.edits||[]).some(x=>matches(x,prev)||matches(x,item)) &&
               (typical(prev.a,t,p)>=(t-prev.a)*0.4 || Math.max(prev.b-prev.a,span)>=3*H)) {
             prev.b=t; prev.checks++; prev.strong=item.strong;
@@ -62,7 +69,12 @@ const Trace = (function(){
     }
     for(const r of gaps) {
       const span=r.b-r.a;
-      r.inRange=typical(r.a,r.b,p)>=span/2;
+      const overlapWithSleep=typical(r.a,r.b,p);
+      r.inRange=overlapWithSleep>=span/2;
+      if(atWork(r.a,r.b,p)){r.kind='standby';r.reason='workHint';continue}
+      if(p.dayMode==='nap' && !overlapWithSleep && span<=13*H && r.dark && r.strong){
+        r.kind='sleep';r.reason='napHint';continue
+      }
       r.kind=span>=3*H && span<=13*H && r.inRange && r.dark && r.strong ? 'sleep' : 'ask';
       r.reason=!r.dark?'light':!r.inRange?'outside':!r.strong?'weak':span<3*H?'short':span>13*H?'long':'usual';
     }
