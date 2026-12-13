@@ -18,21 +18,25 @@ final class Signals extends SQLiteOpenHelper {
     private final Context app;
 
     Signals(Context c) {
-        super(c.getApplicationContext(), "night.db", null, 2);
+        super(c.getApplicationContext(), "night.db", null, 3);
         app = c.getApplicationContext();
     }
     @Override public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE signals(t INTEGER NOT NULL, kind INTEGER NOT NULL, PRIMARY KEY(t,kind)) WITHOUT ROWID");
+        db.execSQL("CREATE TABLE hours(h INTEGER PRIMARY KEY, data BLOB NOT NULL)");
     }
     @Override public void onUpgrade(SQLiteDatabase db,int from,int to) {
-        if(from<2){
-            db.execSQL("ALTER TABLE signals RENAME TO legacy");
+        // SQLiteOpenHelper wraps the entire migration in a transaction.
+        if(from<3){
             onCreate(db);
-            db.execSQL("INSERT OR IGNORE INTO signals SELECT t,kind FROM legacy");
-            db.execSQL("DROP TABLE legacy");
+            try(Cursor c=db.rawQuery("SELECT DISTINCT t,kind FROM signals ORDER BY t,kind",null);
+                HourStore dst=new HourStore(db)){
+                while(c.moveToNext())dst.insert(c.getLong(0),c.getInt(1));
+            }
+            db.execSQL("DROP TABLE signals");
         }
     }
     @Override public void onOpen(SQLiteDatabase db) {
+        Transfer.finish(app,db);
         // Reclaim unused pages after a table migration, not on ordinary syncs.
         long free=DatabaseUtils.longForQuery(db,"PRAGMA freelist_count",null);
         if(!db.isReadOnly() && free>=32 && free*3>DatabaseUtils.longForQuery(db,"PRAGMA page_count",null)){
@@ -66,8 +70,9 @@ final class Signals extends SQLiteOpenHelper {
         boolean available = false;
         UsageStatsManager usage = app.getSystemService(UsageStatsManager.class);
         db.beginTransaction();
-        try (SQLiteStatement q = db.compileStatement("INSERT OR IGNORE INTO signals VALUES(?,?)")) {
-            db.delete("signals","t<?", new String[]{String.valueOf(now-33*DAY)});
+        try {
+          try (HourStore q=new HourStore(db)) {
+            q.expire(now-33*DAY);
             if(access && setup && start<=now) {
                 UsageEvents list = usage.queryEvents(start, now+1);
                 if(list!=null) {
@@ -80,15 +85,16 @@ final class Signals extends SQLiteOpenHelper {
                             case ACTIVITY_RESUMED: case USER_INTERACTION: case KEYGUARD_HIDDEN:
                             case SCREEN_NON_INTERACTIVE: case KEYGUARD_SHOWN: case SHORTCUT_INVOCATION:
                             case SCREEN_INTERACTIVE: case DEVICE_SHUTDOWN: case DEVICE_STARTUP:
-                                insert(q,e.getTimeStamp(),k); break;
+                                q.insert(e.getTimeStamp()/1000*1000,k); break;
                             default: break;
                         }
                     }
                     // A real foreground entry can close a gap before Android flushes its event log.
-                    if(foreground && opened>=floor) insert(q,opened,7);
+                    if(foreground && opened>=floor) q.insert(opened/1000*1000,7);
                 }
             }
-            db.setTransactionSuccessful();
+          }
+          db.setTransactionSuccessful();
         } finally { db.endTransaction(); }
         successful=available;
         readAt=now;
@@ -100,16 +106,12 @@ final class Signals extends SQLiteOpenHelper {
         StringBuilder result=new StringBuilder(8192);
         result.append("{now:").append(now).append(",access:").append(access)
               .append(",ready:").append(available).append(",ticks:[");
-        long prev=0;
-        try(Cursor c = db.rawQuery("SELECT t,kind FROM signals WHERE t<=? ORDER BY t,kind",
-                new String[]{Long.toString(now)})) {
-            while(c.moveToNext()) {
-                long second=c.getLong(0)/1000;
-                if(prev!=0) result.append(',');
-                result.append(second-prev).append(',').append(c.getInt(1));
-                prev=second;
-            }
-        }
+        long[] prev={0};
+        HourStore.read(db,now,(t,kind)->{
+            if(prev[0]!=0)result.append(',');
+            result.append(t/1000-prev[0]).append(',').append(kind);
+            prev[0]=t/1000;
+        });
         return result.append("]}").toString();
     }
 
@@ -117,7 +119,7 @@ final class Signals extends SQLiteOpenHelper {
     void exportAll(Writer out, String summary) throws Exception {
         SharedPreferences p=app.getSharedPreferences("user",0);
         JSONObject header=new JSONObject()
-          .put("format","yeji/1").put("version","0.4.0")
+          .put("format","yeji/1").put("version","0.5.0")
           .put("exportedAt",System.currentTimeMillis())
           .put("zone",java.util.TimeZone.getDefault().getID())
           .put("lastRead",p.getLong("synced",0))
@@ -130,23 +132,18 @@ final class Signals extends SQLiteOpenHelper {
         String meta=header.toString(2);
         out.write(meta,0,meta.length()-1);
         out.write(",\"events\":[");
-        try(Cursor c=getReadableDatabase().rawQuery("SELECT t,kind FROM signals ORDER BY t,kind",null)){
-            while(c.moveToNext()){
-                if(!c.isFirst())out.write(',');
-                out.write("["+c.getLong(0)+","+c.getInt(1)+"]");
-            }
-        }
+        boolean[] first={true};
+        HourStore.read(getReadableDatabase(),Long.MAX_VALUE,(t,k)->{
+            if(!first[0])out.write(',');
+            out.write("["+t+","+k+"]");
+            first[0]=false;
+        });
         out.write("]}");
     }
 
-    private void insert(SQLiteStatement q,long t,int k) {
-        q.bindLong(1,t/1000*1000);
-        q.bindLong(2,k);
-        q.executeInsert();
-    }
     void erase() {
         SQLiteDatabase db=getWritableDatabase();
-        db.delete("signals",null,null);
+        db.delete("hours",null,null);
         try {db.execSQL("VACUUM");} catch(SQLiteException ignored) {}
         if(!app.getSharedPreferences("user",0).edit().clear()
             .putLong("floor",System.currentTimeMillis()).commit())throw new IllegalStateException();

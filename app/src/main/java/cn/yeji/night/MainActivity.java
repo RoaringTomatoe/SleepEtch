@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
     private WebView web;
-    private boolean loaded, active, exporting;
+    private boolean loaded, active, exporting, restoring;
     private String notification;
     private long opened;
     private int generation;
@@ -81,7 +81,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         active=true;
         opened=System.currentTimeMillis();
-        if(loaded) { web.evaluateJavascript("syncSystem()",null); refresh(); }
+        if(loaded && !restoring) { web.evaluateJavascript("syncSystem()",null); refresh(); }
     }
     @Override protected void onPause() { active=false; super.onPause(); }
     @Override protected void onDestroy() {
@@ -144,6 +144,29 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
+        if(code==342){
+            if(result!=RESULT_OK || data==null || data.getData()==null)return;
+            Uri uri=data.getData();
+            if(!"content".equals(uri.getScheme()) || prefs.contains("state")){notifyResult("badImport");return;}
+            restoring=true;
+            generation++;
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+            web.evaluateJavascript("tell(tr('reading'))",null);
+            Signals.IO.execute(()->{
+                try(Signals s=new Signals(this); InputStream in=getContentResolver().openInputStream(uri)){
+                    Transfer.restore(this,s,in);
+                }catch(Exception e){
+                    runOnUiThread(()->{
+                        restoring=false;
+                        if(isDestroyed())return;
+                        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+                        notifyResult("badImport");
+                    });return;
+                }
+                runOnUiThread(()->{ if(!isDestroyed()) recreate(); });
+            });
+            return;
+        }
         if(code!=341)return;
         if(result!=RESULT_OK || data==null || data.getData()==null) {
             pendingFile().delete(); exporting=false; return;
@@ -166,6 +189,24 @@ public final class MainActivity extends Activity {
     }
 
     private final class Bridge {
+        @JavascriptInterface public void restore(){
+            runOnUiThread(()->{
+                if(restoring || isDestroyed() || prefs.contains("state"))return;
+                try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),342);}
+                catch(ActivityNotFoundException e){notifyResult("badImport");}
+            });
+        }
+        @JavascriptInterface public void storage(){
+            Signals.IO.execute(()->{
+                String result="null";
+                try(Signals s=new Signals(MainActivity.this)){
+                    result=Storage.report(MainActivity.this,s);
+                }catch(Exception ignored){}
+                String json=result;
+                runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript("showStorage("+json+")",null);});
+            });
+        }
         @JavascriptInterface public boolean systemLight() {
             return SleepEtchApp.systemLight(MainActivity.this);
         }

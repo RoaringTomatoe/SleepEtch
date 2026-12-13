@@ -1,7 +1,7 @@
 package cn.yeji.night;
 
 import android.content.*;
-import android.database.Cursor;
+
 import org.json.*;
 import java.io.*;
 import java.time.ZoneId;
@@ -48,10 +48,7 @@ final class WidgetSnapshot {
             e.originalA=o.optLong("origA",e.a);e.originalB=o.optLong("origB",e.b);
             w.edits.add(e);
         }
-        try(Cursor c=db.getReadableDatabase().rawQuery("SELECT t,kind FROM signals WHERE t<=? ORDER BY t,kind",
-                  new String[]{String.valueOf(now)})){
-            while(c.moveToNext())w.event(c.getLong(0),c.getInt(1));
-        }
+        HourStore.read(db.getReadableDatabase(),now,w::event);
         w.finish();
         int lang=resolve(appearance.optString("lang","auto"));
         Locale loc=Locale.forLanguageTag(LANG[lang]);
