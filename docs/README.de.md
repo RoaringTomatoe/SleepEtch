@@ -4,7 +4,9 @@ Idee und Verbesserungsvorschläge von [@RoaringTomatoe](https://github.com/Roari
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.4.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)** · [GitHub Releases](https://github.com/RoaringTomatoe/SleepEtch/releases)
+**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+
+> Behalte 0.4.0 und exportiere die JSON-Datei. 0.5.0 wird mit neuer Signatur separat installiert. Importiere die Datei auf der ersten Sprachseite, prüfe die Daten und erlaube den Nutzungszugriff erneut. Die Skala passt sich an. Speicherdetails stehen in den Einstellungen.
 
 SleepEtch schätzt Schlaf anhand von Pausen bei der Handynutzung. Das passt am besten, wenn du nach dem Weglegen schnell einschläfst und beim Aufwachen gleich zum Handy greifst. Ein aufleuchtendes Display allein zählt nicht als Aufwachen. Lesen und Videos können die Schätzung verfälschen. Die Schlafqualität wird nicht gemessen.
 
@@ -13,7 +15,7 @@ SleepEtch schätzt Schlaf anhand von Pausen bei der Handynutzung. Das passt am b
 ## Erste Schritte
 
 1. Bestätige die vorgeschlagene Sprache, um der Systemsprache zu folgen. Über die Sprachkarte kannst du vorher eine andere auswählen. Das Design folgt Android. In den Einstellungen kannst du Tag oder Nacht fest einstellen.
-2. Gib deine üblichen Schlafzeiten an, wähle den Tagesmodus und übe das lange Drücken. Erlaube den Nutzungszugriff oder trage Schlaf manuell ein. Eine ältere Version mit derselben Signatur lässt sich direkt aktualisieren.
+2. Gib deine üblichen Schlafzeiten an, wähle den Tagesmodus und übe das lange Drücken. Erlaube den Nutzungszugriff oder trage Schlaf manuell ein.
 
 ## Tagsüber
 
@@ -25,7 +27,7 @@ SleepEtch schätzt Schlaf anhand von Pausen bei der Handynutzung. Das passt am b
 
 Öffne die App oder tippe auf ein Widget. Mit Widget wird alle 30 Minuten eine Aktualisierung angefordert, sonst alle 6 Stunden. Android kann die Ausführung verschieben.
 
-Kein Netzwerkzugriff. Nur Zeitpunkt und Ereignistyp werden gespeichert. Pro Abruf maximal 5 Tage, Aufbewahrung 33 Tage, Anzeige 30 Tage. In den Einstellungen kannst du unverschlüsselte JSON-Dateien exportieren oder lokale Daten löschen. Exporte und Android-Verlauf bleiben erhalten. Kein Import.
+Kein Netzwerkzugriff. Nur Zeitpunkt und Ereignistyp werden gespeichert. Pro Abruf maximal 5 Tage, Aufbewahrung 33 Tage, Anzeige 30 Tage. In den Einstellungen kannst du unverschlüsselte JSON-Dateien exportieren oder lokale Daten löschen. Exporte und Android-Verlauf bleiben erhalten.
 
 ![1d / 7d](widgets.png)
 

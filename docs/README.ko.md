@@ -4,7 +4,9 @@
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.4.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)** · [GitHub Releases](https://github.com/RoaringTomatoe/SleepEtch/releases)
+**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+
+> 0.4.0을 유지하고 먼저 JSON을 내보내세요. 0.5.0은 새 서명으로 별도 설치됩니다. 첫 언어 화면에서 파일을 가져와 기록을 확인한 뒤 사용 정보 접근을 다시 허용하세요. 차트 눈금이 자동으로 조정되며 설정에서 저장 공간을 확인할 수 있습니다.
 
 휴대폰을 사용하지 않은 시간을 바탕으로 수면을 추정합니다. 휴대폰을 내려놓고 바로 잠들거나 깨어나자마자 사용하는 분께 잘 맞습니다. 화면이 켜진 것만으로 기상으로 보지 않습니다. 독서나 영상 시청을 수면으로 오인할 수 있으며 수면의 질은 측정하지 않습니다.
 
@@ -13,7 +15,7 @@
 ## 시작하기
 
 1. 바로 확인하면 기기 언어를 따릅니다. 언어 카드를 누르면 다른 언어로 미리 보고 확정할 수 있습니다. 테마는 기본적으로 시스템을 따르며 설정에서 낮이나 밤으로 고정할 수 있습니다.
-2. 평소 수면 시간과 낮 시간 기록 방식을 선택하고 길게 누르기를 연습합니다. 사용 정보 접근을 허용하거나 건너뛰고 직접 기록하세요. 서명이 같은 이전 버전 위에 설치할 수 있습니다.
+2. 평소 수면 시간과 낮 시간 기록 방식을 선택하고 길게 누르기를 연습합니다. 사용 정보 접근을 허용하거나 건너뛰고 직접 기록하세요.
 
 ## 낮 시간 기록
 
@@ -25,7 +27,7 @@
 
 앱을 다시 열거나 위젯을 누르면 갱신합니다. 위젯을 쓰면 30분, 없으면 6시간 간격으로 백그라운드 작업을 요청합니다. 시스템에서 지연할 수 있습니다.
 
-네트워크 권한은 없습니다. 이벤트 시각과 유형만 최대 5일 전까지 조회하며 33일간 보관하고 30일치를 표시합니다. 설정에서 암호화되지 않은 JSON 내보내기와 로컬 데이터 삭제를 지원합니다. 내보낸 파일과 시스템 기록은 남습니다. 가져오기는 아직 지원하지 않습니다.
+네트워크 권한은 없습니다. 이벤트 시각과 유형만 최대 5일 전까지 조회하며 33일간 보관하고 30일치를 표시합니다. 설정에서 암호화되지 않은 JSON 내보내기와 로컬 데이터 삭제를 지원합니다. 내보낸 파일과 시스템 기록은 남습니다.
 
 ![1d / 7d](widgets.png)
 

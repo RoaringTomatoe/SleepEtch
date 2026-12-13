@@ -4,7 +4,9 @@
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · **日本語** · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.4.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)** · [GitHub Releases](https://github.com/RoaringTomatoe/SleepEtch/releases)
+**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+
+> 0.4.0 を残し、先に JSON を書き出してください。0.5.0 は署名が新しくなり、別アプリとしてインストールされます。初回の言語確認画面で読み込み、記録を確認してから使用状況へのアクセスを再度許可してください。グラフは自動目盛りに対応し、設定で容量の内訳を確認できます。
 
 スマートフォンの使用間隔から睡眠時間を推定します。置いてすぐ眠り、起きてすぐ手に取る方に向いています。画面の点灯だけでは起床と判定しません。読書や動画視聴を睡眠と誤認する場合があり、睡眠の質は測定できません。
 
@@ -13,7 +15,7 @@
 ## はじめに
 
 1. そのまま確定すると端末の言語に従います。言語カードから別の言語を選んで確認することもできます。テーマは標準で端末に連動し、設定から昼・夜に固定できます。
-2. 普段の睡眠時間と日中の記録方法を選び、長押しを練習します。使用状況へのアクセスを許可するか、スキップして手入力してください。同じ署名の旧版からは上書き更新できます。
+2. 普段の睡眠時間と日中の記録方法を選び、長押しを練習します。使用状況へのアクセスを許可するか、スキップして手入力してください。
 
 ## 日中の記録
 
@@ -25,7 +27,7 @@
 
 アプリを開くかウィジェットをタップすると更新されます。バックグラウンド更新はウィジェットありで30分、なしで6時間ごとに要求します。実行は端末の状況により遅れることがあります。
 
-ネット接続権限はありません。イベントは時刻と種類のみを保存し、最大5日分を取得、33日間保持し、30日分を表示します。設定で暗号化されていないJSONの書き出しや端末内データの削除ができます。書き出したファイルと端末の履歴は残ります。読み込みは未対応です。
+ネット接続権限はありません。イベントは時刻と種類のみを保存し、最大5日分を取得、33日間保持し、30日分を表示します。設定で暗号化されていないJSONの書き出しや端末内データの削除ができます。書き出したファイルと端末の履歴は残ります。
 
 ![1d / 7d](widgets.png)
 

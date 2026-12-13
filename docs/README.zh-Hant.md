@@ -4,7 +4,9 @@
 
 [简体中文](../README.md) · **繁體中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.4.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)** · [GitHub Releases](https://github.com/RoaringTomatoe/SleepEtch/releases)
+**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+
+> 請保留 0.4.0，先匯出 JSON。0.5.0 使用新簽章，可並存安裝。在首次語言確認頁匯入檔案，核對記錄後重新授予使用情形存取權。趨勢刻度會自動調整，設定中可查看儲存明細。
 
 夜跡從手機使用間隔推估睡眠。放下手機很快入睡、醒來就拿起手機的人，估算通常更貼近實際。單純亮屏不代表醒來，長時間看影片、讀書也可能誤判。這些記錄無法判斷睡眠品質。
 
@@ -13,7 +15,7 @@
 ## 第一次使用
 
 1. 確認語言即可繼續跟隨系統。想指定語言，請先點語言卡片再確認。主題預設跟隨系統，可在設定中固定日間或夜間。
-2. 選擇平常的睡眠時間和白天模式，練習長按後開啟使用情形存取權，也可略過並手動補記。同簽章舊版可直接升級，無須解除安裝。
+2. 選擇平常的睡眠時間和白天模式，練習長按後開啟使用情形存取權，也可略過並手動補記。
 
 ## 白天怎麼記錄
 
@@ -25,7 +27,7 @@
 
 點選小工具或回到前景就會更新。有小工具時每 30 分鐘要求一次背景更新，否則每 6 小時一次。系統可能延後執行。
 
-不要求網路權限。只儲存事件時間與類型，最多回查 5 天，保留 33 天，顯示 30 天。可在設定中匯出未加密的 JSON 或清除本機資料。清除不影響系統記錄與已匯出的檔案，目前不支援匯入。
+不要求網路權限。只儲存事件時間與類型，最多回查 5 天，保留 33 天，顯示 30 天。可在設定中匯出未加密的 JSON 或清除本機資料。清除不影響系統記錄與已匯出的檔案。
 
 ![1d / 7d](widgets.png)
 

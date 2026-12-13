@@ -4,7 +4,9 @@ Pomysł i sugestie ulepszeń pochodzą od [@RoaringTomatoe](https://github.com/R
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Polski** · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.4.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)** · [GitHub Releases](https://github.com/RoaringTomatoe/SleepEtch/releases)
+**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+
+> Zachowaj 0.4.0 i wyeksportuj JSON. Wersja 0.5.0 ma nowy podpis i instaluje się osobno. Zaimportuj plik na pierwszym ekranie języka, sprawdź wpisy i ponownie zezwól na dostęp do statystyk użycia. Wykres ma automatyczną skalę, a ustawienia pokazują zajęte miejsce.
 
 SleepEtch szacuje sen na podstawie przerw w korzystaniu z telefonu. Sprawdza się szczególnie wtedy, gdy zasypiasz zaraz po odłożeniu telefonu i sięgasz po niego tuż po przebudzeniu. Samo podświetlenie ekranu nie oznacza pobudki. Czytanie i oglądanie filmów mogą zniekształcić wynik. Aplikacja nie mierzy jakości snu.
 
@@ -13,7 +15,7 @@ SleepEtch szacuje sen na podstawie przerw w korzystaniu z telefonu. Sprawdza si�
 ## Pierwsze kroki
 
 1. Potwierdź, aby używać języka systemu, lub dotknij karty języka i wybierz inny. Motyw domyślnie zmienia się wraz z systemem. W ustawieniach można wybrać na stałe dzień lub noc.
-2. Ustaw zwykłe godziny snu i tryb dzienny. Wypróbuj przytrzymanie wpisu. Zezwól na dostęp do statystyk użytkowania lub wpisuj sen ręcznie. Starszą wersję z tym samym podpisem można zaktualizować bez odinstalowywania.
+2. Ustaw zwykłe godziny snu i tryb dzienny. Wypróbuj przytrzymanie wpisu. Zezwól na dostęp do statystyk użytkowania lub wpisuj sen ręcznie.
 
 ## W ciągu dnia
 
@@ -25,7 +27,7 @@ SleepEtch szacuje sen na podstawie przerw w korzystaniu z telefonu. Sprawdza si�
 
 Otwórz aplikację lub dotknij widżetu, aby odświeżyć dane. Aplikacja prosi o aktualizację co 30 minut z widżetem lub co 6 godzin bez niego. Android może ją opóźnić.
 
-Brak uprawnień sieciowych. Zapisywane są tylko czas i rodzaj zdarzenia. Odczyt do 5 dni wstecz, przechowywanie przez 33 dni, widok 30 dni. W ustawieniach można wyeksportować niezaszyfrowany plik JSON lub usunąć dane lokalne. Pliki eksportu i historia Androida pozostają. Import nie jest dostępny.
+Brak uprawnień sieciowych. Zapisywane są tylko czas i rodzaj zdarzenia. Odczyt do 5 dni wstecz, przechowywanie przez 33 dni, widok 30 dni. W ustawieniach można wyeksportować niezaszyfrowany plik JSON lub usunąć dane lokalne. Pliki eksportu i historia Androida pozostają.
 
 ![1d / 7d](widgets.png)
 

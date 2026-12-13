@@ -4,7 +4,9 @@ Ideia e sugestões de [@RoaringTomatoe](https://github.com/RoaringTomatoe). Dese
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · **Português (Brasil)** · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.4.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)** · [GitHub Releases](https://github.com/RoaringTomatoe/SleepEtch/releases)
+**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+
+> Mantenha a versão 0.4.0 e exporte o JSON. A 0.5.0 tem nova assinatura e é instalada separadamente. Importe o arquivo na primeira tela de idioma, confira os registros e autorize o acesso ao uso novamente. Escala adaptável e detalhes do armazenamento nas configurações.
 
 O SleepEtch estima o sono pelas pausas no uso do celular. Funciona melhor se você adormece logo depois de deixar o aparelho e o pega assim que acorda. A tela acender sozinha não indica que você acordou. Ler ou assistir a vídeos pode distorcer as estimativas. O app não mede a qualidade do sono.
 
@@ -13,7 +15,7 @@ O SleepEtch estima o sono pelas pausas no uso do celular. Funciona melhor se voc
 ## Primeiros passos
 
 1. Confirme para acompanhar o idioma do sistema ou toque no cartão para experimentar outro idioma. O tema acompanha o Android. Você pode fixar o modo dia ou noite nas configurações.
-2. Defina o horário de sono, escolha o registro diurno e pratique o toque longo. Permita o acesso aos dados de uso ou registre o sono manualmente. Versões com a mesma assinatura podem ser atualizadas sem desinstalar.
+2. Defina o horário de sono, escolha o registro diurno e pratique o toque longo. Permita o acesso aos dados de uso ou registre o sono manualmente.
 
 ## Registro diurno
 
@@ -25,7 +27,7 @@ O SleepEtch estima o sono pelas pausas no uso do celular. Funciona melhor se voc
 
 Abra o app ou toque no widget para atualizar. O app pede atualizações a cada 30 minutos com widgets ou 6 horas sem eles. O Android pode adiar a tarefa.
 
-Sem permissão de rede. Apenas a hora e o tipo do evento são armazenados. A consulta cobre até 5 dias, a retenção é de 33 e a exibição de 30. Nas configurações, exporte um JSON sem criptografia ou apague os dados locais. Arquivos exportados e histórico do Android permanecem. Ainda não há importação.
+Sem permissão de rede. Apenas a hora e o tipo do evento são armazenados. A consulta cobre até 5 dias, a retenção é de 33 e a exibição de 30. Nas configurações, exporte um JSON sem criptografia ou apague os dados locais. Arquivos exportados e histórico do Android permanecem.
 
 ![1d / 7d](widgets.png)
 
