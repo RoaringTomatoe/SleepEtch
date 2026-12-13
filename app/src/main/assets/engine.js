@@ -130,3 +130,25 @@ Trace.decode=function(ticks){
  }
  return out;
 };
+
+// All numbers are elapsed minutes. Null days have neither a height nor a vote in the scale.
+Trace.axis=function(values){
+ const days=values.filter(n=>Number.isFinite(n)&&n>0);
+ if(!days.length)return null;
+ const min=Math.min(...days),max=Math.max(...days);
+ const equal=min===max;
+ for(const step of [5,10,15,20,30,45,60,90,120,180,240,300,360,480,720,1440]){
+   if((equal && step<15)||(step===20 && max-min>90))continue;
+   const margin=equal?30:Math.ceil(step*.16);
+   let low=Math.max(0,Math.floor((min-margin)/step)*step);
+   let high=Math.ceil((max+margin)/step)*step;
+   if(high-low>6*step)continue;
+   while(high-low<4*step){
+     if(low>0 && min-low<=high-max)low-=step;
+     else high+=step;
+   }
+   const ticks=[];
+   for(let n=low;n<=high;n+=step)ticks.push(n);
+   return {low,high,step,ticks};
+ }
+};

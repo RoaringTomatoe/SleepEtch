@@ -208,17 +208,58 @@ function home() {
   ${title(n===0?tr('week'):tr('selected'),btn('tab:trend',tr('see')+icon('right'),'mini'))}
   ${week()}${dayList(s)}`
 }
+function durationLabel(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function plot(data){
+  const scale=Trace.axis(data.map(s=>s.total));
+  const pct=n=>100*(n-scale.low)/(scale.high-scale.low);
+  const grid=scale?scale.ticks.map(n=>
+    '<div class="rule" style="bottom:'+pct(n)+'%"><span>'+durationLabel(n)+'</span></div>').join(''):'';
+  const bars=data.map(s=>{
+    const valid=s.total>0,chosen=date(s.t)===date(focus);
+    const height=valid?pct(s.total)+'%':'3px';
+    return btn('focus:'+s.t,'<div class="bar '+(valid?(chosen?'active':''):'none')+
+       '" style="height:'+height+'"></div>',chosen?'picked':'',
+       monthDay(s.t)+' · '+(valid?lengthText(s.total):tr('none')));
+  }).join('');
+  const fmt=new Intl.DateTimeFormat(languages[language][0],{month:'numeric',day:'numeric'});
+  const labels=period===7?data.map(x=>'<span>'+weekFormat.format(x.t)+'</span>').join(''):
+    [0,9,19,29].map(i=>'<span style="left:'+((i+.5)/30*100)+'%">'+fmt.format(data[i].t)+'</span>').join('');
+  return '<div class="plot '+(period===30?'monthly':'')+(scale?' scaled':'')+'">'+
+    (scale?'<div class="units">'+tr('hr').trim()+' : '+tr('min').trim()+'</div>':'')+
+    '<div class="trend '+(period===30?'month':'')+'">'+grid+bars+'</div><div class="legend">'+labels+'</div></div>';
+}
+// DOM is rebuilt on selection. Animate only changed heights, matched by calendar day.
+function transitionPlot(previous){
+  if(!previous || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const next=app.querySelector('.trend');
+  if(!next || !next.animate || next.innerHTML===previous.innerHTML)return;
+  const old=new Map(Array.from(previous.querySelectorAll('button'),b=>[b.dataset.act,b.firstElementChild.style.height]));
+  for(const b of next.querySelectorAll('button')){
+    const bar=b.firstElementChild;
+    if(bar.classList.contains('none'))continue;
+    const from=old.get(b.dataset.act)||'0%';
+    if(from!==bar.style.height)bar.animate([{height:from},{height:bar.style.height}],{duration:220,easing:'ease-out'});
+  }
+  if(previous.textContent!==next.textContent){
+    for(const r of next.querySelectorAll('.rule'))r.animate([{opacity:0},{opacity:1}],180);
+  }
+}
+function showStorage(stats){
+  if(modal!=='storage')return;
+  const format=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KiB':(n/1048576).toFixed(2)+' MiB';
+  const fields=[['countEvents','events'],['eventDB','db'],['prefsSize','prefs'],['WebView','web'],['cacheSize','cache']];
+  const rows=stats?fields.map(([k,key])=>'<div class="row storage-row"><span>'+(key==='web'?k:tr(k))+
+     '</span><b>'+(key==='events'?stats[key].toLocaleString(languages[language][0]):format(stats[key]))+'</b></div>').join(''):'';
+  show(sheetHead(tr('storage'))+rows+'<p>'+tr(stats?'sizeNote':'retry')+'</p>'+btn('close',tr('ok'),'primary'),'storage')
+}
 function trend(){
   const data=Array.from({length:period},(_,i)=>local(now,i+1-period,'12:00')).map(t=>({t,...summary(rows,t)}));
-  const valid=data.filter(s=>s.total!==null);
+  const valid=data.filter(s=>s.total>0);
   const avg=valid.length?Math.round(valid.reduce((n,r)=>n+r.total,0)/valid.length):null;
-  const high=Math.max(600,...data.map(x=>x.total||0));
-  let chart=data.map(s=>btn('focus:'+s.t,`<div class="bar ${s.total===null?'none':date(s.t)===date(focus)?'active':''}" style="height:${s.total?Math.max(1,s.total/high*100)+'%':'3px'}"></div>`,'',monthDay(s.t)+(s.total?lengthText(s.total):tr('none')))).join('');
-  const labels=period===7?data.map(x=>'<span>'+weekFormat.format(x.t)+'</span>').join(''):[0,9,19,29].map(i=>new Intl.DateTimeFormat(languages[language][0],{month:'numeric',day:'numeric'}).format(data[i].t)).join('<span></span>');
   return `<header><h1>${tr('trendTitle')}</h1>${tool('calendar','date',tr('date'))}</header>
   <div class="chips">${[7,30].map(n=>btn('period:'+n,tr('days',n),period===n?'active':'')).join('')}</div>
   <div class="spacer"></div><section class="panel"><div class="row"><span class="muted">${tr('average')}</span><small>${tr('tracked',valid.length)}</small></div>${big(avg)}
-  <div class="trend ${period===30?'month':''}">${chart}</div><div class="legend">${labels}</div></section>
+  ${plot(data)}</section>
   <div class="nudge">${tr('chartHint')}</div>
   ${title(monthDay(focus)+' · '+dayName(focus),btn('tab:day',tr('openDay')+icon('right'),'mini'))}
   ${summary(rows,focus).all.map(record).join('')||'<div class="muted">'+tr('none')+'</div>'}`
@@ -232,9 +273,10 @@ function settings(){
   ${menu('edit',tr('queue'),'pending',rows.filter(r=>r.kind==='ask').length+'')}</div>
   ${title(tr('help'))}<div class="group">
   ${!demo?menu('shield',tr('access'),'grant',access?tr('allowed'):tr('denied'))+(access?menu('sync',tr('latest'),'sync',ready&&!failed?hhmm(now):tr('tryAgain')):''):''}
+  ${!demo&&typeof Night.storage==='function'?menu('chart',tr('storage'),'storage'):''}
   ${menu('book',tr('guide'),'guide')+menu('moon',tr('info'),'info')+menu('export',tr('export'),'export','JSON')+menu('trash',demo?tr('resetDemo'):tr('allClear'),'clear')}
   </div>${native?btn(demo?'leave':'demo',demo?tr('return'):tr('tryDemo'),'soft'):btn('guide',tr('guide'),'soft')}
-  <div class="nudge">${tr('fullTitle')} 0.4.0 · ${tr('local')}</div>`
+  <div class="nudge">${tr('fullTitle')} 0.5.0 · ${tr('local')}</div>`
 }
 function times(a,b){
  return `<div class="when"><label>${tr('bed')}<input aria-label="${tr('bed')}" type="time" id="from" value="${a}"></label><label>${tr('morning')}<input aria-label="${tr('morning')}" type="time" id="to" value="${b}"></label></div>`
@@ -255,6 +297,7 @@ function welcome(){
     <p class="muted">${tr('languageHint')}</p>
     ${btn('language',choice,'locale-choice')}
     ${btn('confirmLanguage',tr('languageConfirm')+icon('right'),'primary accept')}
+    ${native && typeof Night.restore==='function'?btn('importData',tr('importData'),'cancel') : ''}
   </section>`;
 }
 function dayPrefs(p){
@@ -299,8 +342,10 @@ function guide(){
  return `<header>${logo()}<div class="cluster">${tool('globe','language',tr('language'))+tool(light?'moon':'sun','toggle',tr('theme'))}<small>${guideOnly||demo?stage:stage+1} / ${guideOnly||demo?3:5}</small></div></header><div class="intro${stage===2?' daytime-step':''}"><small class="mint">${first?tr('schedule'):stage===2?tr('recognition'):stage===3?tr('longpress'):tr('access')}</small>${body}</div>`
 }
 function render(){
+  const previous=app.querySelector(".trend");
   document.body.classList.toggle('flat',!stage&&tab!=='home');
   app.innerHTML=stage?guide():(tab==='home'?home():tab==='trend'?trend():settings())+nav();
+  transitionPlot(previous);
 }
 function finishSetup(grant){
   Object.assign(prefs,draft,{done:true});save();stage=0;guideOnly=false;tab='home';focus=now;
@@ -377,6 +422,15 @@ function run(action){
       delete prefs.nights[currentNight.key];save();closeSheet();publish();render();break;
     case 'slept':
       closeSheet();focus=currentNight.end;tab='home';render();editTime(null);break;
+    case 'importData':
+      if(stage===-1 && !demo)Night.restore();
+      break;
+    case 'storage':
+      if(!demo){
+        show(sheetHead(tr('storage'))+'<p>'+tr('reading')+'</p>','storage');
+        Night.storage();
+      }
+      break;
     case 'export':
       show(sheetHead(tr('export'))+'<p>'+tr('exportHint')+'</p><div class="choice">'+btn('close',tr('cancel'),'soft')+btn('write',tr('save'),'primary')+'</div>','export');break;
     case 'write':closeSheet();fresh=false;exportLocal();break;

@@ -57,7 +57,6 @@ nav{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);width:
 .chips{padding:4px;border-radius:15px;background:#101e34;gap:4px}
 .chips button{flex:1;text-align:center;min-height:39px;font-size:14px;color:var(--dim)}
 .chips .active{background:#28405a;color:var(--mint);border-radius:12px}
-.trend{display:flex;align-items:flex-end;gap:4px;height:158px;position:relative;background:repeating-linear-gradient(to top,transparent,transparent 38px,#ffffff13 38px,#ffffff13 39px);margin:22px 0 0}
 .trend button{height:100%;flex:1;display:flex;align-items:flex-end;justify-content:center;border-radius:4px}
 .bar{border-radius:8px 8px 4px 4px;width:58%;max-width:28px;background:linear-gradient(#91dbed,#6178be)}
 .trend.month{gap:2px}.month .bar{width:100%}.bar.active{background:linear-gradient(#c1ffdf,#56c8c7)}.bar.none{height:3px;background:#5b708c}
@@ -146,7 +145,6 @@ nav{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);width:
 .light .chips{background:#e2edf2}
 .light .chips .active{background:white;box-shadow:0 3px 9px #345b6a12}
 .light .listrow .ico:first-child{color:#36767b}
-.light .trend{background:repeating-linear-gradient(to top,transparent,transparent 38px,#17456012 38px,#17456012 39px)}
 .light .bar{background:linear-gradient(#8bc6de,#5996c4)}
 .light .bar.active{background:linear-gradient(#60c9b2,#168f84)}
 .light .bar.none{background:#b1bdc3}
@@ -193,3 +191,21 @@ nav{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);width:
  .locale-choice>.grow,.day-option>.grow{margin-left:13px}
  .accept>.ico{margin-left:6px}
 }
+.plot{position:relative;margin-top:18px}
+.plot.scaled{margin-left:38px}
+.units{position:absolute;top:-23px;right:0;color:var(--dim);font-size:10px;white-space:nowrap}
+.trend{position:relative;display:flex;align-items:flex-end;height:164px;gap:4px}
+.trend button{position:relative;min-width:0}
+.rule{position:absolute;pointer-events:none;left:0;right:0;height:1px;background:var(--line)}
+.rule span{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);font:11px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--dim)}
+.plot .legend{gap:4px;margin:12px 0 5px}
+.plot .legend span{min-width:0;white-space:nowrap}
+.monthly .legend{height:17px;position:relative}
+.monthly .legend span{position:absolute;transform:translateX(-50%)}
+.monthly .legend span:first-child{transform:none}
+.monthly .legend span:last-child{transform:translateX(-100%)}
+.monthly button.picked:after{content:"";position:absolute;bottom:-7px;width:4px;height:4px;border-radius:50%;background:var(--mint)}
+.storage-row{gap:12px;border-bottom:1px solid var(--line);padding:11px 0;font-size:14px}
+.storage-row b{white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+.storage-row+p{margin-top:16px}
+@media(max-width:365px){.plot.scaled{margin-left:34px}.plot .legend,.plot .trend{gap:2px}.rule span{font-size:10px;right:calc(100% + 6px)}}
