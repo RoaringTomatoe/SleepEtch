@@ -5,7 +5,7 @@
 
 **简体中文** · [繁體中文](docs/README.zh-Hant.md) · [English](docs/README.en.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md) · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Polski](docs/README.pl.md) · [Русский](docs/README.ru.md)
 
-**[下载 Android 测试版 0.4.0](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.4.0/SleepEtch-0.4.0.apk)**　·　[版本说明](https://github.com/RoaringTomatoe/SleepEtch/releases/tag/v0.4.0)
+**[下载夜迹 0.5.0 · Android 10+](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)**　·　[SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)　·　[历史版本](https://github.com/RoaringTomatoe/SleepEtch/releases)
 
 夜迹是一款本地运行的 Android 睡眠记录工具。它从你最后一次使用手机，到下一次拿起手机之间的间隔，估算你可能睡了多久。遇到拿不准的片段，就留给你确认。
 
@@ -15,7 +15,19 @@
 
 ## 安装和第一次使用
 
-当前测试版为 **0.4.0**，支持 Android 10 及以上，包名为 `cn.yeji.night`。已安装同一签名的 0.1.0、0.2.0、0.3.0 或 0.3.1 测试包时，可以直接覆盖升级。升级后打开一次夜迹，让它核对权限和后台任务。自行编译的 APK 通常使用另一把签名密钥。卸载会清除本机记录，请先导出需要留存的内容。
+**从 0.4.0 迁移时请先保留旧版。** 0.5.0 使用新的签名和包名 `cn.yeji.sleepetch`，可以与旧版同时安装。旧版的权限、桌面组件不会自动转移。
+
+1. 在 0.4.0 的「设置」中导出全部数据，将 JSON 放在私密位置。
+2. 安装上方的 APK，安装后直接点「打开」。在新版首次语言确认页点「从旧版导入 JSON」，选取刚才保存的文件。导入成功后自动进入首页。首次设置完成后不再提供导入，以免覆盖已有数据。
+3. 核对近 30 天的记录和手动修正，再到设置中给新版开启使用情况访问权限。需要小组件时请重新添加。确定迁移成功前请保留旧版和导出文件。
+
+### 0.5.0 更新
+
+- 「趋势」按当前周期有记录的日期计算纵轴。网格线显示时长，刻度按分钟自动选择，底部刻度可能高于零。没有记录的日期不计入平均值。切换周期或修改数据时柱形轻微过渡，支持减少动态效果。
+- 事件按 UTC 小时分组，小时内的秒数和事件类型合计占两字节。写入按秒去重，事件的先后顺序和导出格式不变。数据库还包含页和索引等开销。
+- 「设置 → 本机存储」分别显示事件条数、数据库与日志、偏好、WebView 和缓存目录的文件大小。该页面不读取或上传其他应用的数据。Android 系统存储页面的统计范围可能不同。
+
+### 首次使用
 
 1. 确认语言。首次打开会按系统首选语言提问，直接点「确认并继续」即可保持跟随系统。想固定一种语言，先点语言卡片，选好并预览后再确认。没有匹配的语言时使用英语。
 2. 选择通常入睡和起床的时间。可以跨午夜，也可以设置成白天。
@@ -74,7 +86,7 @@
 
 首次最多向系统请求最近 5 天的事件。后续从上次读取前 15 分钟开始补读，单次最多回看 5 天，按秒和事件类型去重。系统保留的历史不足时可能缺段。SQLite 在同步时清理超过 33 天的事件，界面展示最近 30 个日历日。作息、确认结果和外观保存在本机偏好中。日期以设备当前时区为准。
 
-- **导出全部数据**会通过系统文件选择器保存未加密的 JSON，包括仍保留的事件、偏好、校正和汇总。事件的两列依次是 Unix 毫秒时间戳和 Android 事件类型。文件可供自行查阅，当前版本不支持导入。请留意保存位置，避免公开包含真实作息的文件。
+- **导出全部数据**会通过系统文件选择器保存未加密的 JSON，包括仍保留的事件、偏好、校正和汇总。事件的两列依次是 Unix 毫秒时间戳和 Android 事件类型。可在新安装的首次语言确认页导入 0.4.0 或 0.5.0 导出的完整文件。导入保留仍在滚动窗口内的事件、个人设置、作息和修正，历史统计由应用重新计算。请留意保存位置，避免公开包含真实作息的文件。
 - **删除全部数据**会清空夜迹的记录、偏好和组件快照，取消后台任务。应用保留清除时刻，避免再次导入更早的事件。系统使用情况、权限和已导出的文件由用户另行管理。仅撤销权限不会删除已有记录。
 
 ## 0.4.0 测试与历史记录
@@ -104,8 +116,8 @@
 如需复核，先在测试设备上完成引导、授权并添加组件，按 Home 键切到桌面。触发任务后先观察桌面，再打开夜迹，避免把前台补读误当成后台同步。若要验证实际唤醒周期，请跳过手动触发，直接检查系统任务历史。
 
 ```sh
-adb shell dumpsys jobscheduler | grep -F cn.yeji.night
-adb shell cmd jobscheduler run -f cn.yeji.night 701
+adb shell dumpsys jobscheduler | grep -F cn.yeji.sleepetch
+adb shell cmd jobscheduler run -f cn.yeji.sleepetch 701
 ```
 
 ## 构建与验证
@@ -124,16 +136,17 @@ adb install -r build/local/SleepEtch.apk
 以下测试需要 Node.js 和 JDK。界面测试另需 Python、Playwright 和 Chromium，可用 `CHROMIUM` 指定浏览器路径。
 
 ```sh
-TZ=Asia/Shanghai node --test tests/engine.test.js
+TZ=Asia/Shanghai node --test tests/*.test.js
 node tests/parity.js
 python preview.py
 python tests/ui.py
 python tests/languages.py
 python tests/features.py
 python tests/welcome.py
+python tests/trends.py
 ```
 
-本版通过 27 项算法测试和 4 个时区的 1,000 组前后台计算对照。界面回归覆盖 12 种语言、两种主题、两种屏幕宽度、确认与修正、导出与清除流程。浏览器测试使用模拟桥接，不能代替 Android 设备测试。
+本版通过 29 项算法测试和 4 个时区的 1,000 组前后台计算对照。界面回归覆盖 12 种语言、两种主题、两种屏幕宽度、确认与修正、导出与清除流程。浏览器测试使用模拟桥接，不能代替 Android 设备测试。
 
 ## 反馈问题
 
