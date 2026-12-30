@@ -141,7 +141,13 @@ function receive(snapshot){
   now=snapshot.now;events=snapshot.events||Trace.decode(snapshot.ticks);access=snapshot.access;ready=snapshot.ready;
   if(wasToday||focus>now||focus<local(now,-29,'00:00'))focus=now;
   busy=failed=false;
-  recalc();if(!stage)render();
+  recalc();
+  if(modal==='edit'||modal==='detail'){
+    const match=selected&&rows.find(r=>r.a===selected.a&&r.b===selected.b)
+    if(match)selected=match
+    if(modal==='edit')updateDuration()
+  }
+  if(!stage)render();
   if(!stage&&!modal&&prefs.done&&ready&&fresh) {
     const q=rows.find(r=>r.kind==='ask'&&now-r.b<24*H&&(!r.later||r.later<=now));
     if(q)detail(q,true);
@@ -158,12 +164,15 @@ function title(t,more=''){return `<div class="title"><h2>${t}</h2>${more}</div>`
 function menu(i,t,a,tail=''){
   return btn(a,icon(i)+`<span class="grow">${t}</span><small>${tail}</small>`+icon('right'),'listrow');
 }
+const ui=window.SleepMotion;
 function show(body,id) {
+  ui?.clear(layer);
   modal=id;document.body.style.overflow='hidden';
   layer.innerHTML=`<section role="dialog" aria-modal="true" class="sheet"><div class="knob"></div>${body}</section>`;
-  app.setAttribute('inert','');layer.querySelector('button').focus({preventScroll:true})
+  mountTimes(layer);app.setAttribute('inert','');layer.querySelector('button').focus({preventScroll:true})
 }
 function closeSheet(){
+  ui?.clear(layer);
   document.body.style.overflow='';modal='';layer.innerHTML='';app.removeAttribute('inert')
 }
 function sheetHead(t){return `<div class="row"><h1>${t}</h1>${tool('close','close',tr('close'))}</div>`}
@@ -199,10 +208,12 @@ function dayList(s){
 function home() {
   const s=summary(rows,focus),r=s.main,n=Number(focus<local(now,-6,'00:00'));
   const prompt=s.all.filter(x=>x.kind==='ask').length;
+  const review=!r&&s.all.find(x=>x.kind==='ask');
+  const headline=review?btn('record:'+rows.indexOf(review),hhmm(review.a)+' – '+hhmm(review.b)+icon('right'),'review-time',tr('pending')):big(s.total);
   const desc=prompt?tr('reviewCount',prompt):s.asleep.length>1?tr('sessionCount',s.asleep.length):r?tr('wakeDay'):tr('waiting');
   return `<header>${logo()}<div class="row">${tool(light?'moon':'sun','toggle',tr('theme'))+tool('sync','sync',tr('refresh'))+tool('calendar','date',tr('date'))}</div></header>
   <section class="hero">${btn('date',monthDay(focus)+' · '+dayName(focus)+icon('down'),'day')}
-  ${big(s.total)}<div class="caption">${s.total?tr('total')+' · ':''}${desc}</div></section>
+  ${headline}<div class="caption">${s.total?tr('total')+' · ':''}${desc}</div></section>
   <section class="panel metrics">${[['moon',tr('start'),r&&r.a],['sun',tr('wake'),r&&r.b]].map(([i,l,t])=>`<div class="metric"><span class="${i==='sun'?'amber':'lav'}">${icon(i)}</span><div><small>${s.asleep.length>1?tr('main')+' · ':''}${l}</small><b>${t?hhmm(t):'--:--'}</b></div></div>`).join('')}</section>
   ${!busy&&(!access||failed||!ready)?btn(access?'sync':'grant',access?tr('retry'):tr('grant'),'primary tip'):''}
   ${title(n===0?tr('week'):tr('selected'),btn('tab:trend',tr('see')+icon('right'),'mini'))}
@@ -264,22 +275,45 @@ function trend(){
   ${title(monthDay(focus)+' · '+dayName(focus),btn('tab:day',tr('openDay')+icon('right'),'mini'))}
   ${summary(rows,focus).all.map(record).join('')||'<div class="muted">'+tr('none')+'</div>'}`
 }
+function ignoredRows(){
+  if(!prefs.edits.length)return [];
+  const raw=Trace.detect(events,prefs,now),floor=local(now,-29,'00:00');
+  return prefs.edits.filter(x=>x.b>=floor&&x.b<=now&&Trace.excluded(x,raw,prefs)).sort((a,b)=>b.b-a.b);
+}
 function settings(){
   return `<header><h1>${tr('settings')}</h1>${logo()}</header>
-  ${appearance()}${demo?menu('moon',tr('previewNight'),'night'):''}${demo?'<p class="tip">'+tr('samples')+'</p>':''}
+  ${appearance()}${language===0&&ui?menu('chart','动效首页','layout',prefs.classic?'关闭':'开启')+menu('moon','睡眠目标与动效','goal',lengthText(prefs.goal||480)):''}${demo?menu('moon',tr('previewNight'),'night'):''}${demo?'<p class="tip">'+tr('samples')+'</p>':''}
   ${title(tr('recognition'))}<div class="group">${menu('clock',tr('schedule'),'schedule',prefs.from+' – '+prefs.to)}
   ${menu('standby',tr('daytime'),'daytime',prefs.dayMode==='work'?prefs.workFrom+' – '+prefs.workTo:tr(prefs.dayMode==='nap'?'autoNap':'askFirst'))}
   ${menu('ask',tr('interval'),'threshold',prefs.min+' '+tr('minutes'))}
-  ${menu('edit',tr('queue'),'pending',rows.filter(r=>r.kind==='ask').length+'')}</div>
+  ${menu('edit',tr('queue'),'pending',rows.filter(r=>r.kind==='ask').length+'')}
+  ${menu('edit',tr('ignored'),'ignored',String(ignoredRows().length))}</div>
   ${title(tr('help'))}<div class="group">
   ${!demo?menu('shield',tr('access'),'grant',access?tr('allowed'):tr('denied'))+(access?menu('sync',tr('latest'),'sync',ready&&!failed?hhmm(now):tr('tryAgain')):''):''}
   ${!demo&&typeof Night.storage==='function'?menu('chart',tr('storage'),'storage'):''}
   ${menu('book',tr('guide'),'guide')+menu('moon',tr('info'),'info')+menu('export',tr('export'),'export','JSON')+menu('trash',demo?tr('resetDemo'):tr('allClear'),'clear')}
   </div>${native?btn(demo?'leave':'demo',demo?tr('return'):tr('tryDemo'),'soft'):btn('guide',tr('guide'),'soft')}
-  <div class="nudge">${tr('fullTitle')} 0.5.0 · ${tr('local')}</div>`
+  <div class="nudge">${tr('fullTitle')} 0.6.0 · ${tr('local')}</div>`
+}
+function wheelFields(left,right,a,b,labelA,labelB,overnight=false){
+ if(!ui)return '<div class="when"><label>'+labelA+'<input type="time" id="'+left+'" value="'+a+'"></label><label>'+labelB+'<input type="time" id="'+right+'" value="'+b+'"></label></div>';
+ return '<div class="wheel-pair" data-fields="'+left+','+right+'" data-night="'+Number(overnight)+'"><input type="hidden" id="'+left+'" value="'+a+'"><input type="hidden" id="'+right+'" value="'+b+'"><div class="wheel-host"></div></div>'
+}
+function mountTimes(parent){
+ if(!ui)return
+ for(const pair of parent.querySelectorAll('.wheel-pair')){
+   const ids=pair.dataset.fields.split(','), inputs=ids.map($);
+   const fields=ids[0]==='from'?['bed','morning']:ids[0]==='workFrom'?['begin','end']:['start','wake'];
+   const change=values=>{
+     inputs.forEach((x,i)=>x.value=values[i])
+     if(ids[0]==='startTime')updateDuration()
+   }
+   ui.wheels(pair.querySelector('.wheel-host'),{day:light,quiet:!!prefs.quiet,values:inputs.map(x=>x.value),
+      fields:fields.map(key=>tr(key)),units:[tr('hr'),tr('min')],overnight:pair.dataset.night==='1'&&language<2?'前一天':'',change})
+ }
 }
 function times(a,b){
- return `<div class="when"><label>${tr('bed')}<input aria-label="${tr('bed')}" type="time" id="from" value="${a}"></label><label>${tr('morning')}<input aria-label="${tr('morning')}" type="time" id="to" value="${b}"></label></div>`
+ return wheelFields('from','to',a,b,tr('bed'),tr('morning'),true)
 }
 function getTimes(){
  const from=$('from').value,to=$('to').value;
@@ -315,7 +349,7 @@ function validDay(d){
 function daytime(d){
  const choice=(mode,label,desc)=>`<button type="button" class="day-option" aria-pressed="${d.dayMode===mode}" data-act="mode:${mode}"><span class="select-mark">${d.dayMode===mode?icon('check'):''}</span><span class="grow">${tr(label)}<small>${tr(desc)}</small></span></button>`;
  return `<div class="day-choices">${choice('work','fixedWork','workHint')}
- ${d.dayMode==='work'?`<div class="when work-hours"><label>${tr('begin')}<input id="workFrom" type="time" value="${d.workFrom}"></label><label>${tr('end')}<input id="workTo" type="time" value="${d.workTo}"></label></div>`:''}
+ ${d.dayMode==='work'?wheelFields('workFrom','workTo',d.workFrom,d.workTo,tr('begin'),tr('end')):''}
  ${choice('nap','mayNap','napHint')}${choice('ask','askFirst','askHint')}</div>`;
 }
 function openDaytime(){
@@ -341,11 +375,29 @@ function guide(){
  }
  return `<header>${logo()}<div class="cluster">${tool('globe','language',tr('language'))+tool(light?'moon':'sun','toggle',tr('theme'))}<small>${guideOnly||demo?stage:stage+1} / ${guideOnly||demo?3:5}</small></div></header><div class="intro${stage===2?' daytime-step':''}"><small class="mint">${first?tr('schedule'):stage===2?tr('recognition'):stage===3?tr('longpress'):tr('access')}</small>${body}</div>`
 }
+function dashboard(){
+ let host=$('motionHost')
+ if(!host){
+   ui.clear(app)
+   app.innerHTML='<div id="motionHost"></div>'
+   host=$('motionHost')
+ }
+ const s=summary(rows,focus),pending=s.all.find(x=>x.kind==='ask'),answer=prefs.nights[date(focus)]
+ const notice=busy?null:!access?{label:tr('grant'),action:'grant'}:failed||!ready?{label:tr('retry'),action:'sync'}:null
+ const review=pending?{action:'record:'+rows.indexOf(pending),label:tr('pending')+' · '+hhmm(pending.a)+' – '+hhmm(pending.b)}:null
+ const night=answer&&answer!=='fixed'?(answer==='awake'?tr('up'):tr('nightAsk')):null
+ ui.home(host,{now,focus,rows,period,day:light,tab:tab==='home'?0:tab==='trend'?1:2,
+   goal:prefs.goal||480,quiet:!!prefs.quiet,notice,review,night,demo,native},run)
+}
 function render(){
+  const motion=!!ui&&!stage&&language===0&&!prefs.classic&&tab!=='settings'&&location.hash!=='#classic';
+  document.body.classList.toggle('motion',motion)
+  if(motion){dashboard();return}
+  ui?.clear(app)
   const previous=app.querySelector(".trend");
   document.body.classList.toggle('flat',!stage&&tab!=='home');
   app.innerHTML=stage?guide():(tab==='home'?home():tab==='trend'?trend():settings())+nav();
-  transitionPlot(previous);
+  mountTimes(app);transitionPlot(previous);
 }
 function finishSetup(grant){
   Object.assign(prefs,draft,{done:true});save();stage=0;guideOnly=false;tab='home';focus=now;
@@ -361,6 +413,7 @@ function detail(r,ask=false){
     <div class="muted">${lengthText(duration(r))} · ${pending?tr('pending'):r.kind==='sleep'?tr('sleepSaved'):tr('idle')}</div></div>
     <p>${tr(r.reason||'manual')}${r.checks?' '+tr('checks',r.checks):''}</p>
     <div class="choice">${btn('no',tr('no'),'soft')+btn('yes',tr('yes'),'primary')}</div>
+    ${r.manual?'':btn('active',tr('activeUse'),'cancel active-use')}
     <div class="row">${btn('edit',icon('edit')+tr('edit'),'mini')}${pending?btn('later',tr('later'),'mini'):btn('undo',r.manual?tr('delete'):tr('restore'),'mini '+(r.fixed?'':'hide'))}</div>`, 'detail')
 }
 function putEdit(r,kind,a,b){
@@ -373,20 +426,44 @@ function putEdit(r,kind,a,b){
   }
   if(r&&r.fixed) prefs.edits=prefs.edits.filter(y=>y!==r);
   if(kind==='sleep' && prefs.nights[date(b)])prefs.nights[date(b)]='fixed';
-  prefs.edits.push({...x,a,b,kind,origA:x.origA||x.a||a,origB:x.origB||x.b||b,fixed:true,later:kind==='ask'?Date.now()+3*H:0});
+  prefs.edits.push({...x,a,b,kind,origA:x.origA||x.a||a,origB:x.origB||x.b||b,fixed:true,explicit:true,later:kind==='ask'?Date.now()+3*H:0});
   save();closeSheet();recalc();focus=b;
   if(tab==='settings')tab='home';
   render();return true;
 }
+function updateDuration(){
+ const a=$('startTime').value,b=$('endTime').value,endDay=$('endDay').value
+ const stamp=Date.parse(endDay+'T12:00')
+ if(!Number.isFinite(stamp))return
+ $('startDay').value=date(local(stamp,a>b?-1:0,'12:00'))
+ const x=Date.parse($('startDay').value+'T'+a),y=Date.parse(endDay+'T'+b)
+ const error=x>=y||y-x>24*H?tr('invalid'):y>(demo?now:Date.now())?tr('future'):
+   rows.some(r=>r!==selected&&Trace.overlap(r.a,r.b,x,y)>0)?tr('overlap'):''
+ const info=$('durationInfo')
+ info.className=error?'amber':'mint'
+ info.textContent=error||tr('total')+' · '+lengthText(Math.round((y-x)/M))
+ layer.querySelectorAll('[data-act^=save]').forEach(b=>b.disabled=!!error)
+}
 function editTime(r){
-  selected=r;
-  const end=r?r.b:Math.min(demo?now:Date.now(),local(focus,0,prefs.to));
-  let start=r?r.a:local(end,prefs.from>=hhmm(end)?-1:0,prefs.from);
-  if(!r&&end-start>16*H)start=end-H;
-  const inputs=(n,t,label)=>`<label>${label}<input id="${n}Day" aria-label="${label} ${tr('dateLabel')}" type="date" value="${date(t)}" min="${date(local(now,-30,'00:00'))}" max="${date(now)}"><input id="${n}Time" aria-label="${label} ${tr('timeLabel')}" type="time" value="${hhmm(t)}"></label>`;
-  show(sheetHead(r?tr('edit'):tr('addSleep'))+`<p>${tr('midnight')}</p>
-   <div class="when">${inputs('start',start,tr('begin'))+inputs('end',end,tr('end'))}</div>
-   ${btn('saveTime',tr('saveSleep'),'primary')+(r?btn('saveStandby',tr('saveIdle'),'cancel'):'')}`,'edit')
+ selected=r
+ let end=r?r.b:Math.min(demo?now:Date.now(),local(focus,0,prefs.to))
+ let start=r?r.a:local(end,prefs.from>=hhmm(end)?-1:0,prefs.from)
+ if(!r&&end-start>16*H)start=end-H
+ if(!r&&rows.some(v=>Trace.overlap(v.a,v.b,start,end)>0)){
+   const latest=Math.min(demo?now:Date.now(),local(focus,0,'23:59'))
+   const noon=local(focus,0,'14:45')
+   for(let candidate=Math.min(noon,latest);candidate>=local(focus,0,'00:35');candidate-=5*M){
+     if(rows.every(v=>!Trace.overlap(v.a,v.b,candidate-35*M,candidate))){
+       end=candidate;start=end-35*M;break
+     }
+   }
+ }
+ show(sheetHead(r?tr('edit'):tr('addSleep'))+
+  `<label class="wake-date">${tr('byWake')}<input id="endDay" type="date" value="${date(end)}" min="${date(local(now,-29,'00:00'))}" max="${date(now)}"></label><input type="hidden" id="startDay" value="${date(start)}">`+
+  wheelFields('startTime','endTime',hhmm(start),hhmm(end),tr('start'),tr('wake'),true)+
+  '<div id="durationInfo" role="status"></div>'+btn('saveTime',tr('saveSleep'),'primary')+(r?btn('saveStandby',tr('saveIdle'),'cancel'):''),'edit')
+ layer.querySelectorAll('input').forEach(input=>input.addEventListener('input',updateDuration))
+ updateDuration()
 }
 function chooseDate(){
  show(sheetHead(tr('date'))+`<p>${tr('range')}</p>
@@ -406,6 +483,14 @@ function goBack(){
 function run(action){
   const [a,v]=action.split(':');
   switch(a){
+    case 'layout':prefs.classic=!prefs.classic;save();run('tab:day');break;
+    case 'openDate':focus=Number(v);run('tab:day');break;
+    case 'goal':
+      show(sheetHead('睡眠目标')+'<div id="goalHost"></div>'+btn('finishGoal',tr('done'),'primary'),'goal')
+      ui.goals($('goalHost'),{day:light,goal:prefs.goal||480,quiet:!!prefs.quiet,save:(goal,quiet)=>{
+        Object.assign(prefs,{goal,quiet});save();render()
+      }});break;
+    case 'finishGoal':closeSheet();break;
     case 'language':preserveInput();pickLanguage();break;
     case 'confirmLanguage':
       if(stage!==-1)break;
@@ -438,7 +523,7 @@ function run(action){
     case 'tab':tab=v==='day'?'home':v;if(v==='home')focus=now;render();window.scrollTo(0,0);break;
     case 'sync':
       if(demo){tell(tr('samples'));break}
-      fresh=true;Night.rescan();tell(tr('reading'));break;
+      if(tab==='home')focus=now;fresh=true;Night.rescan();tell(tr('reading'));break;
     case 'focus':focus=Number(v);render();break;
     case 'period':period=Number(v);if(focus<local(now,1-period,'00:00'))focus=now;render();break;
     case 'record':detail(rows[Number(v)]);break;
@@ -454,9 +539,22 @@ function run(action){
       const qs=rows.filter(r=>r.kind==='ask');
       show(sheetHead(tr('queue'))+(qs.length?qs.map(r=>'<small>'+monthDay(r.b)+'</small>'+record(r)).join(''):'<p>'+tr('nothing')+'</p>'),'pending');break;
     }
-    case 'later':case 'yes':case 'no':{
-      const type={later:'ask',yes:'sleep',no:'standby'}[a];
-      if(putEdit(selected,type,selected.a,selected.b))tell({yes:tr('sleepSaved'),no:tr('idleSaved'),later:tr('snoozed')}[a]);break;
+    case 'ignored':{
+      const items=ignoredRows();
+      show(sheetHead(tr('ignored'))+(items.length?items.map(x=>
+        menu('edit',monthDay(x.a)+' '+hhmm(x.a)+' – '+(date(x.a)===date(x.b)?'':monthDay(x.b)+' ')+hhmm(x.b),
+          'revisit:'+prefs.edits.indexOf(x),tr('change'))).join(''):'<p>'+tr('nothing')+'</p>'),'ignored');break;
+    }
+    case 'revisit':{
+      selected=prefs.edits[Number(v)];
+      if(!selected || !ignoredRows().includes(selected)){closeSheet();break}
+      show(sheetHead(tr('change'))+'<h2>'+monthDay(selected.a)+' '+hhmm(selected.a)+' – '+hhmm(selected.b)+'</h2>'+
+        '<div class="choice">'+btn('no',tr('idle'),'soft')+btn('yes',tr('yes'),'primary')+'</div>'+
+        btn('undo',tr('restore'),'cancel'),'revisit');break;
+    }
+    case 'active':case 'later':case 'yes':case 'no':{
+      const type={active:'active',later:'ask',yes:'sleep',no:'standby'}[a];
+      if(putEdit(selected,type,selected.a,selected.b))tell({active:tr('removed'),yes:tr('sleepSaved'),no:tr('idleSaved'),later:tr('snoozed')}[a]);break;
     }
     case 'undo':{
       if(!selected.fixed)return;

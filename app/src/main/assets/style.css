@@ -209,3 +209,18 @@ nav{position:fixed;z-index:2;bottom:0;left:50%;transform:translateX(-50%);width:
 .storage-row b{white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
 .storage-row+p{margin-top:16px}
 @media(max-width:365px){.plot.scaled{margin-left:34px}.plot .legend,.plot .trend{gap:2px}.rule span{font-size:10px;right:calc(100% + 6px)}}
+
+.sheet .active-use{color:var(--mint);margin-top:4px;min-height:46px}
+.hero .review-time{display:flex;align-items:center;gap:6px;font-size:clamp(24px,8vw,40px);min-height:62px;font-variant-numeric:tabular-nums}
+body.motion #sky{display:none}
+body.motion #frame{max-width:none;overflow:visible}
+body.motion #app{padding:0;z-index:0}
+body.motion #layer{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#layer .sheet{animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.78,.2,1)}
+.wheel-pair{margin:15px 0 4px;min-width:0}
+.wake-date{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:14px;justify-content:space-between}
+.wake-date input{font-size:15px;color:var(--text);max-width:55%;height:34px}
+#durationInfo{font-size:15px;text-align:center;margin:2px 0 13px}
+#goalHost{margin:20px 0 15px}
+@media(max-height:660px){.wheel-pair{margin:5px 0}.sheet .row{margin:2px 0}.sheet{padding-bottom:12px;max-height:97vh}#durationInfo{margin-bottom:7px}}
+@media(prefers-reduced-motion:reduce){#layer .sheet{animation:none}}

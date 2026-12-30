@@ -1,5 +1,9 @@
 // zh-Hans, zh-Hant, en, ja, ko, fr, de, it, es, pt-BR, pl, ru
 const messages={
+  activeUse:["我在用手机，移除这段", "我在用手機，移除這段", "I was using my phone · Exclude", "スマホを使用中だったので除外", "휴대폰 사용 중이었어요 · 제외", "J’utilisais mon téléphone · Exclure", "Handy benutzt · Ausblenden", "Usavo il telefono · Escludi", "Usaba el móvil · Excluir", "Usava o celular · Excluir", "Telefon był w użyciu · Wyklucz", "Телефон был в работе · Исключить"],
+  ignored:["已排除的片段", "已排除的片段", "Excluded intervals", "除外した時間帯", "제외된 구간", "Périodes exclues", "Ausgeblendete Zeiten", "Periodi esclusi", "Periodos excluidos", "Períodos excluídos", "Wykluczone okresy", "Исключённые интервалы"],
+  removed:["已从睡眠片段中移除", "已從睡眠片段中移除", "Interval excluded", "除外しました", "구간이 제외됐어요", "Période exclue", "Ausgeblendet", "Periodo escluso", "Periodo excluido", "Período excluído", "Wykluczono okres", "Интервал исключён"],
+  restart:["这段时间手机重启过，请确认是否睡着了。", "這段時間手機重啟過，請確認是否睡著了。", "Your phone restarted. Were you asleep?", "端末が再起動しました。寝ていましたか？", "휴대폰이 다시 시작됐어요. 주무셨나요?", "Téléphone redémarré. Dormiez-vous ?", "Das Handy wurde neu gestartet. Hast du geschlafen?", "Il telefono si è riavviato. Dormivi?", "El teléfono se reinició. ¿Dormías?", "O celular reiniciou. Você dormiu?", "Telefon uruchomił się ponownie. Czy to był sen?", "Телефон перезагрузился. Вы спали?"],
   brand:["夜迹", "夜跡", "SleepEtch", "夜跡", "SleepEtch", "SleepEtch", "SleepEtch", "SleepEtch", "SleepEtch", "SleepEtch", "SleepEtch", "SleepEtch"],
   demo:["演示", "示範", "Demo", "デモ", "데모", "Démo", "Demo", "Demo", "Demo", "Demo", "Demo", "Демо"],
   language:["语言", "語言", "Language", "言語", "언어", "Langue", "Sprache", "Lingua", "Idioma", "Idioma", "Język", "Язык"],
@@ -94,7 +98,7 @@ const messages={
   usual:["两次使用之间没有持续操作。", "兩次使用之間沒有持續操作。", "No sustained use during this period.", "継続した操作はありませんでした。", "지속적인 사용이 없었어요.", "Pas d’utilisation prolongée.", "Keine längere Nutzung.", "Nessun uso prolungato.", "Sin uso prolongado.", "Sem uso prolongado.", "Brak dłuższej aktywności.", "Нет длительной активности."],
   change:["重新选择", "重新選擇", "Change entry", "選び直す", "다시 선택", "Modifier", "Ändern", "Modifica", "Cambiar", "Alterar", "Zmień", "Изменить"],
   yes:["睡了", "睡了", "Yes", "はい", "예", "Oui", "Ja", "Sì", "Sí", "Sim", "Tak", "Да"],
-  no:["没睡", "沒睡", "No", "いいえ", "아니요", "Non", "Nein", "No", "No", "Não", "Nie", "Нет"],
+  no:["没睡，记为待机", "沒睡，記為待機", "No, mark idle", "起きていた・待機", "안 잤어요 · 대기", "Non, en veille", "Nein, Standby", "No, in standby", "No, en espera", "Não, em espera", "Nie, bezczynność", "Нет, в ожидании"],
   edit:["调整时间", "調整時間", "Edit times", "時刻を修正", "시간 수정", "Modifier l’heure", "Zeit ändern", "Modifica orari", "Ajustar horas", "Editar horário", "Zmień godziny", "Изменить время"],
   later:["稍后再问", "稍後再問", "Ask later", "後で確認", "나중에", "Plus tard", "Später", "Più tardi", "Más tarde", "Mais tarde", "Później", "Позже"],
   delete:["删除补记", "刪除補記", "Delete entry", "記録を削除", "기록 삭제", "Supprimer", "Löschen", "Elimina", "Eliminar", "Excluir", "Usuń", "Удалить"],
@@ -354,7 +358,7 @@ Object.assign(messages,{
 
 Object.assign(messages,{
  importData:["从旧版导入 JSON","從舊版匯入 JSON","Import previous JSON","旧版の JSON を読み込む","이전 JSON 가져오기","Importer le JSON précédent","Frühere JSON-Datei laden","Importa JSON precedente","Importar JSON anterior","Importar JSON anterior","Importuj poprzedni JSON","Импорт из JSON"],
- badImport:["导入失败，请选择夜迹 0.4.0 或 0.5.0 的完整导出文件","請選擇夜跡 0.4.0 或 0.5.0 的完整匯出檔","Select a complete 0.4.0 or 0.5.0 export","完全な書き出しファイルを選んでください","내보낸 원본 파일을 선택하세요","Choisissez un export complet","Vollständigen Export wählen","Scegli un file completo","Elige una exportación completa","Selecione a exportação completa","Wybierz pełny eksport","Выберите полный файл экспорта"],
+ badImport:["导入失败，请选择夜迹的完整导出文件","請選擇夜跡的完整匯出檔","Select a complete export","完全な書き出しファイルを選んでください","내보낸 원본 파일을 선택하세요","Choisissez un export complet","Vollständigen Export wählen","Scegli un file completo","Elige una exportación completa","Selecione a exportação completa","Wybierz pełny eksport","Выберите полный файл экспорта"],
  storage:["本机存储","本機儲存","Local storage","端末のストレージ","기기 저장 공간","Stockage local","Lokaler Speicher","Spazio locale","Almacenamiento local","Armazenamento local","Pamięć lokalna","Память устройства"],
  countEvents:["使用事件数","使用事件數","Usage events","使用イベント数","사용 이벤트","Événements","Nutzungsereignisse","Eventi","Eventos","Eventos","Zdarzenia","События"],
  eventDB:["事件数据库及日志","事件資料庫及日誌","Database and journals","データベースとログ","데이터베이스 및 로그","Base et journaux","Datenbank und Protokolle","Database e registri","Base de datos y registros","Banco e registros","Baza i dzienniki","База и журналы"],

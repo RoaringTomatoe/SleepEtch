@@ -31,19 +31,40 @@ const Trace = (function(){
   function detect(input,p,now) {
     let last=null,off=null,locked=false,block=0,screenOff=false;
     const gaps=[], min=p.min*M;
+    // The lack of USER_INTERACTION is not itself proof that the device was idle.
+    // Accumulate supported off/lock time only. A screen-on ends that evidence
+    // without by itself marking a wake-up (e.g. the lock screen lit for a notification).
+    let firstResume=null,repeatedResume=false;
+    let darkStart=null, darkMs=0, shutdown=null, restart=null;
+    function reset(){
+      firstResume=null;repeatedResume=false;
+      last=off=darkStart=restart=null;darkMs=0;locked=screenOff=false;
+    }
+    const start=()=>off!==null && off-last<=8*M ? off : last;
+    const supported=t=>darkMs+(darkStart===null?0:t-darkStart);
     function mark(t,k) {
       const edge=gaps[gaps.length-1];
       // Sometimes an activity resume precedes keyguard dismissal by a few seconds.
-      if(k!==1 && edge && edge.block===block && t-edge.b<=30000) edge.strong=true;
-      if(last!==null){
+      if(k!==1 && edge && edge.block===block && t-edge.b<=30000){
+        edge.strong=true;if(k===18 && edge.reason==='restart')edge.unlocked=true;
+      }
+      if(last!==null || restart){
         // A near-immediate lock may refine bedtime. A late timeout never replaces the last real use.
-        const a=off!==null && off-last<=8*M ? off : last;
+        let a=restart?restart.a:start();
+        // Keep the long screen-on fallback only for the user's usual sleep period.
+        const usual=t-a>=min && typical(a,t,p)>=(t-a)/2 && !atWork(a,t,p);
+        if(!usual && !restart && off!==null)a=off;
         const span=t-a;
-        if(span>=min && span<=18*H){
-          const item={a,b:t,block,dark:off!==null && off-last<=15*M,strong:k!==1,checks:0};
+        const dark=supported(t)+(restart?restart.ms:0);
+        const enough=!repeatedResume && dark>=min-30000 && dark>=span*0.9;
+        if(span>=min && span<=18*H && (usual || enough)){
+          const item={a,b:t,block,dark:off!==null && (off-last<=15*M || !usual),strong:k!==1,checks:0};
+          if(restart){
+            item.reason='restart';item.dark=restart.reliable;item.unlocked=k===18;
+          }
           const prev=gaps[gaps.length-1];
           // Bridge a brief phone check, but never bridge a reboot or two separate daytime naps.
-          if(prev && item.dark && !atWork(prev.a,prev.b,p) && !atWork(item.a,t,p) && prev.block===block && a-prev.b<=5*M && t-prev.a<=16*H &&
+          if(prev && !restart && prev.reason!=='restart' && item.dark && !atWork(prev.a,prev.b,p) && !atWork(item.a,t,p) && prev.block===block && a-prev.b<=5*M && t-prev.a<=16*H &&
               !(p.edits||[]).some(x=>matches(x,prev)||matches(x,item)) &&
               (typical(prev.a,t,p)>=(t-prev.a)*0.4 || Math.max(prev.b-prev.a,span)>=3*H)) {
             prev.b=t; prev.checks++; prev.strong=item.strong;
@@ -51,27 +72,52 @@ const Trace = (function(){
           } else gaps.push(item);
         }
       }
-      last=t;off=null;
+      if(k===7 && shutdown && t-shutdown.t<=10*M)shutdown.noisy=true;
+      else shutdown=null;
+      reset();last=t;
     }
     // 15 (screen on) never constitutes use. 16/17 can corroborate a pause.
     for(const [t,k] of input.slice().sort((x,y)=>x[0]-y[0]||x[1]-y[1])) {
       if(t>now || !Number.isFinite(t)) continue;
-      if(k===26 || k===27){last=off=null; locked=screenOff=false; block++;continue;}
+      if(k===26){
+        shutdown=last===null?null:{t,a:start(),ms:supported(t),locked:off!==null&&off-last<=15*M};
+        reset();block++;continue;
+      }
+      if(k===27){
+        reset();block++;
+        if(shutdown && t-shutdown.t<=10*M){
+          restart={a:shutdown.a,ms:shutdown.ms,reliable:t-shutdown.t<=M&&shutdown.locked&&!shutdown.noisy};
+        }
+        shutdown=null;continue;
+      }
       if(k===16||k===17){
         if(last!==null && off===null) off=t;
+        if((last!==null||restart) && darkStart===null)darkStart=t;
         if(k===17) locked=true;
         if(k===16) screenOff=true;
-      } else if(k===15) screenOff=false;
+      } else if(k===15){
+        darkMs=supported(t);darkStart=null;screenOff=false;
+      }
       else if(k===7||k===8||k===18){
         locked=screenOff=false;
         mark(t,k);
-      } else if(k===1 && !locked && !screenOff) mark(t,k);
+      } else if(k===1 && !restart && (!shutdown||t-shutdown.t>10*M)){
+        if(!locked && !screenOff)mark(t,k);
+        // A lone activity can be a notification. Repeated foreground transitions
+        // contradict a stale lock when the matching screen-on event is missing.
+        else if(firstResume===null)firstResume=t;
+        else if(t-firstResume>=M)repeatedResume=true;
+      }
     }
     for(const r of gaps) {
       const span=r.b-r.a;
       const overlapWithSleep=typical(r.a,r.b,p);
       r.inRange=overlapWithSleep>=span/2;
       if(atWork(r.a,r.b,p)){r.kind='standby';r.reason='workHint';continue}
+      if(r.reason==='restart'){
+        r.kind=r.dark && r.unlocked && r.inRange && span>=3*H && span<=13*H?'sleep':'ask';
+        continue;
+      }
       if(p.dayMode==='nap' && !overlapWithSleep && span<=13*H && r.dark && r.strong){
         r.kind='sleep';r.reason='napHint';continue
       }
@@ -88,8 +134,18 @@ const Trace = (function(){
   function records(input,p,now) {
     const floor=local(now,-29,'00:00');
     const fixed=p.edits.filter(x=>x.b>=floor && x.b<=now);
-    return detect(input,p,now).filter(r=>r.b>=floor&&!fixed.some(x=>matches(x,r)))
-      .concat(fixed).sort((x,y)=>y.b-x.b);
+    const raw=detect(input,p,now);
+    return raw.filter(r=>r.b>=floor&&!fixed.some(x=>matches(x,r)))
+      .concat(fixed.filter(x=>!excluded(x,raw,p))).sort((x,y)=>y.b-x.b);
+  }
+  // Old "No" replies did not distinguish phone use from standby. Keep the
+  // underlying correction for undo, but hide unsupported, unmodified suggestions.
+  function excluded(x,raw,p){
+    if(x.kind==='active')return true;
+    if(x.explicit || x.manual || x.kind==='sleep' || !x.reason || x.reason==='manual' ||
+        x.a!==x.origA || x.b!==x.origB)return false;
+    if(typical(x.a,x.b,p)>=(x.b-x.a)/2 && !atWork(x.a,x.b,p))return false;
+    return !raw.some(r=>r.a===x.a && r.b===x.b);
   }
   function summary(rows,t) {
     const all=rows.filter(r=>date(r.b)===date(t));
@@ -98,7 +154,7 @@ const Trace = (function(){
     const main=asleep.slice().sort((x,y)=>(y.b-y.a)-(x.b-x.a))[0];
     return {all,asleep,total:asleep.length?total:null,main};
   }
-  return {M,H,D,date,hhmm,local,typical,detect,matches,records,summary,overlap};
+  return {excluded,M,H,D,date,hhmm,local,typical,detect,matches,records,summary,overlap};
 })();
 if(typeof module!=='undefined') module.exports=Trace;
 
