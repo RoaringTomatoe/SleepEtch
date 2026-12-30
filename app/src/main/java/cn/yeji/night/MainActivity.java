@@ -60,7 +60,7 @@ public final class MainActivity extends Activity {
         setContentView(frame);
         try {
             String page=asset("index.html");
-            for(String name:new String[]{"style.css","engine.js","sky.js","day.js","messages.js","locale.js","app.js"})
+            for(String name:new String[]{"style.css","engine.js","sky.js","day.js","messages.js","locale.js","motion.js","app.js"})
                 page=page.replace("/*"+name+"*/",asset(name));
             web.loadDataWithBaseURL("https://yeji.invalid/",page,"text/html","UTF-8",null);
         } catch(IOException e) {
@@ -95,13 +95,14 @@ public final class MainActivity extends Activity {
             if(!"true".equals(r)) moveTaskToBack(true);
         });
     }
-    private void refresh() {
+    private void refresh() {refresh(false);}
+    private void refresh(boolean manual) {
         int ticket=++generation;
         long time=opened;
         Signals.IO.execute(()->{
             try(Signals store=new Signals(this)) {
                 if(prefs.contains("state")) SyncJob.schedule(this);
-                String json=store.scan(time,true);
+                String json=store.scan(time,true,manual);
                 runOnUiThread(()->{
                     if(generation==ticket && active) web.evaluateJavascript("receive("+json+")",null);
                 });
@@ -243,7 +244,7 @@ public final class MainActivity extends Activity {
             if(state.length()<2000000) prefs.edit().putString("state",state).apply();
         }
         @JavascriptInterface public void rescan() {
-            runOnUiThread(()->{opened=System.currentTimeMillis(); refresh();});
+            runOnUiThread(()->{opened=System.currentTimeMillis(); refresh(true);});
         }
         @JavascriptInterface public void permission() {
             runOnUiThread(()->{

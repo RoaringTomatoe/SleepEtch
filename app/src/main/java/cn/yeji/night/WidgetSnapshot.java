@@ -46,6 +46,9 @@ final class WidgetSnapshot {
             Period e=new Period(o.getLong("a"),o.getLong("b"),"sleep".equals(type)?SLEEP:"ask".equals(type)?REVIEW:IDLE);
             if(e.b>now || e.b<w.epoch(w.today.minusDays(29),LocalTime.MIDNIGHT))continue;
             e.originalA=o.optLong("origA",e.a);e.originalB=o.optLong("origB",e.b);
+            e.legacy=!o.optBoolean("explicit") && !o.optBoolean("manual") && e.kind!=SLEEP &&
+                o.has("origA") && o.has("origB") && e.originalA==e.a && e.originalB==e.b &&
+                !o.optString("reason").isEmpty() && !"manual".equals(o.optString("reason"));
             w.edits.add(e);
         }
         HourStore.read(db.getReadableDatabase(),now,w::event);

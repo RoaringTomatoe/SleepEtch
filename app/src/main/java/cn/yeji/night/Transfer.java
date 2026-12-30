@@ -52,16 +52,19 @@ final class Transfer {
             out.put(key,one(nights.getString(key),"asked","awake","fixed"));
         }
         p.put("nights",out);
+        int goal=raw.optInt("goal",480);
+        if (goal>=360 && goal<=540 && goal%60==0) p.put("goal",goal);
+        p.put("quiet",raw.optBoolean("quiet")).put("classic",raw.optBoolean("classic"));
         JSONArray edits=raw.getJSONArray("edits"),list=new JSONArray();
         for(int i=0;i<edits.length();i++){
             JSONObject x=edits.getJSONObject(i),y=new JSONObject();
             long a=x.getLong("a"),b=x.getLong("b");
             require(a>0 && b>a && b-a<=86400000L && b<10000000000000L);
             y.put("a",a).put("b",b).put("fixed",true).put("manual",x.optBoolean("manual"));
-            y.put("kind",one(x.getString("kind"),"sleep","standby","ask"));
-            y.put("reason",one(x.optString("reason","manual"),"manual","workHint","napHint","light","outside","weak","short","long","usual"));
+            y.put("kind",one(x.getString("kind"),"sleep","standby","ask","active"));
+            y.put("reason",one(x.optString("reason","manual"),"manual","workHint","napHint","light","outside","weak","short","long","usual","restart"));
             for(String k:new String[]{"origA","origB","checks","later","block"})if(x.has(k))y.put(k,x.getLong(k));
-            for(String k:new String[]{"strong","dark","inRange"})if(x.has(k))y.put(k,x.getBoolean(k));
+            for(String k:new String[]{"strong","dark","inRange","explicit"})if(x.has(k))y.put(k,x.getBoolean(k));
             list.put(y);
         }
         return p.put("edits",list);
@@ -100,7 +103,7 @@ final class Transfer {
                 r.endObject();require(r.peek()==JsonToken.END_DOCUMENT);
             }
             require("yeji/1".equals(format) && seen && state!=null && style!=null && floor>=0 && floor<=now);
-            one(version,"0.4.0","0.5.0");
+            one(version,"0.4.0","0.5.0","0.5.1","0.5.2","0.5.3","0.6.0");
             String theme=one(style.optString("theme","auto"),"auto","night","day");
             String lang=one(style.optString("lang","auto"),"auto","zh-Hans","zh-Hant","en","ja","ko","fr","de","it","es-ES","pt-BR","pl","ru");
             String look=new JSONObject().put("theme",theme).put("lang",lang).put("languageConfirmed",true).toString();

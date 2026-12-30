@@ -11,7 +11,7 @@ final class WeekEstimator {
     static final class Period {
         long a,b,originalA,originalB;
         int kind,block;
-        boolean dark,strong;
+        boolean dark,strong,restart,unlocked,legacy;
         Period(long a,long b,int kind){
             this.a=originalA=a;this.b=originalB=b;this.kind=kind;
         }
@@ -64,33 +64,66 @@ final class WeekEstimator {
         for(Period e:edits)if(e.overlaps(r))return true;
         return false;
     }
+    long firstResume=-1;
+    boolean repeatedResume;
+    long darkStart=-1,darkMs,shutdown=-1,before=-1,beforeMs,restartStart=-1;
+    boolean beforeLocked,noisy,reliable;
+    long start(){return off>=0 && off-last<=8*M ? off : last;}
+    long supported(long t){return darkMs+(darkStart<0?0:t-darkStart);}
+    void reset(){firstResume=-1;repeatedResume=false;last=off=darkStart=restartStart=-1;darkMs=0;locked=screenOff=false;}
     void event(long t,int k){
         if(t>now)return;
-        if(k==26||k==27){block++;last=off=-1;locked=screenOff=false;return;}
+        if(k==26){
+            shutdown=last<0?-1:t;before=start();beforeMs=supported(t);
+            beforeLocked=off>=0 && off-last<=15*M;noisy=false;
+            reset();block++;return;
+        }
+        if(k==27){
+            reset();block++;
+            if(shutdown>=0 && t-shutdown<=10*M){
+                restartStart=before;darkMs=beforeMs;
+                reliable=t-shutdown<=M && beforeLocked && !noisy;
+            }
+            shutdown=-1;return;
+        }
         if(k==16||k==17){
             if(last>=0 && off<0)off=t;
+            if((last>=0||restartStart>=0) && darkStart<0)darkStart=t;
             if(k==16)screenOff=true;else locked=true;
             return;
         }
-        if(k==15){screenOff=false;return;}
+        if(k==15){darkMs=supported(t);darkStart=-1;screenOff=false;return;}
         if(k==7||k==8||k==18){locked=screenOff=false;}
-        else if(k!=1||locked||screenOff)return;
+        else if(k!=1||restartStart>=0||(shutdown>=0 && t-shutdown<=10*M))return;
+        else if(locked||screenOff){
+            if(firstResume<0)firstResume=t;
+            else if(t-firstResume>=M)repeatedResume=true;
+            return;
+        }
         Period prev=gaps.isEmpty()?null:gaps.get(gaps.size()-1);
-        if(prev!=null && prev.block==block && k!=1 && t-prev.b<=30000)prev.strong=true;
-        if(last>=0){
-            long a=off>=0 && off-last<=8*M?off:last;
-            long span=t-a;
-            if(span>=min&&span<=18*H){
+        if(prev!=null && prev.block==block && k!=1 && t-prev.b<=30000){
+            prev.strong=true;if(k==18 && prev.restart)prev.unlocked=true;
+        }
+        if(last>=0 || restartStart>=0){
+            long a=restartStart>=0 ? restartStart : start();
+            boolean usual=t-a>=min && typical(a,t)>=(t-a)/2.0 && !atWork(new Period(a,t,REVIEW));
+            if(!usual && restartStart<0 && off>=0)a=off;
+            long span=t-a, dark=supported(t);
+            boolean enough=!repeatedResume && dark>=min-30000 && dark>=span*0.9;
+            if(span>=min && span<=18*H && (usual || enough)){
                 Period next=new Period(a,t,REVIEW);
-                next.block=block; next.dark=off>=0 && off-last<=15*M;next.strong=k!=1;
-                if(prev!=null && next.dark && prev.block==block && a-prev.b<=5*M && t-prev.a<=16*H
+                next.block=block; next.dark=off>=0 && (off-last<=15*M || !usual);next.strong=k!=1;
+                if(restartStart>=0){next.restart=true;next.dark=reliable;next.unlocked=k==18;}
+                if(prev!=null && !prev.restart && !next.restart && next.dark && prev.block==block && a-prev.b<=5*M && t-prev.a<=16*H
                   && !atWork(prev) && !atWork(next) && !covered(prev) && !covered(next) &&
                   (typical(prev.a,t)>=(t-prev.a)*0.4 || Math.max(prev.b-prev.a,span)>=3*H)){
                     prev.b=t;prev.strong=next.strong;
                 }else gaps.add(next);
             }
         }
-        last=t;off=-1;
+        if(k==7 && shutdown>=0 && t-shutdown<=10*M)noisy=true;
+        else shutdown=-1;
+        reset();last=t;
     }
     void add(Period p){
         int day=6+(int)(date(p.b).toEpochDay()-today.toEpochDay());
@@ -107,10 +140,17 @@ final class WeekEstimator {
             long duration=p.b-p.a;
             long usual=typical(p.a,p.b);
             if(atWork(p))p.kind=IDLE;
-            else if(duration<=13*H && p.strong && p.dark &&
-                    ((duration>=3*H && usual>=duration/2.0) || ("nap".equals(dayMode) && usual==0)))p.kind=SLEEP;
+            else if(duration<=13*H && p.strong && p.dark && (!p.restart || p.unlocked) &&
+                    ((duration>=3*H && usual>=duration/2.0) || (!p.restart && "nap".equals(dayMode) && usual==0)))p.kind=SLEEP;
             add(p);
         }
-        for(Period p:edits)add(p);
+        for(Period p:edits){
+            if(p.legacy && (typical(p.a,p.b)<(p.b-p.a)/2.0 || atWork(p))){
+                boolean valid=false;
+                for(Period g:gaps)if(g.a==p.a && g.b==p.b){valid=true;break;}
+                if(!valid)continue;
+            }
+            add(p);
+        }
     }
 }

@@ -58,12 +58,18 @@ final class Signals extends SQLiteOpenHelper {
     boolean successful;
     long readAt;
     String scan(long opened, boolean foreground) throws Exception {
+        return scan(opened,foreground,false);
+    }
+    String scan(long opened, boolean foreground, boolean manual) throws Exception {
         long begin=SystemClock.elapsedRealtime();
         long now = System.currentTimeMillis();
         SharedPreferences p = app.getSharedPreferences("user",0);
         long floor = p.getLong("floor",0);
         long start = Math.max(floor, Math.max(now-5*DAY, p.getLong("synced",0)-900000));
         if (start>now) start = Math.max(floor,now-5*DAY);
+        long lastBackfill=p.getLong("lastBackfill",0);
+        boolean backfill=foreground && (manual || now<lastBackfill || now-lastBackfill>=6*3600000L);
+        if(backfill)start=Math.max(floor,Math.min(start,now-2*DAY));
         SQLiteDatabase db = getWritableDatabase();
         boolean access = allowed(app);
         boolean setup=p.contains("state");
@@ -76,7 +82,6 @@ final class Signals extends SQLiteOpenHelper {
             if(access && setup && start<=now) {
                 UsageEvents list = usage.queryEvents(start, now+1);
                 if(list!=null) {
-                    available = true;
                     UsageEvents.Event e = new UsageEvents.Event();
                     while(list.hasNextEvent()) {
                         list.getNextEvent(e);
@@ -85,6 +90,7 @@ final class Signals extends SQLiteOpenHelper {
                             case ACTIVITY_RESUMED: case USER_INTERACTION: case KEYGUARD_HIDDEN:
                             case SCREEN_NON_INTERACTIVE: case KEYGUARD_SHOWN: case SHORTCUT_INVOCATION:
                             case SCREEN_INTERACTIVE: case DEVICE_SHUTDOWN: case DEVICE_STARTUP:
+                                available=true;
                                 q.insert(e.getTimeStamp()/1000*1000,k); break;
                             default: break;
                         }
@@ -99,6 +105,7 @@ final class Signals extends SQLiteOpenHelper {
         successful=available;
         readAt=now;
         if (available) p.edit().putLong("synced",now)
+            .putLong("lastBackfill",backfill?now:lastBackfill)
             .putLong("lastReadMs",SystemClock.elapsedRealtime()-begin)
             .putString("lastOrigin",foreground?"foreground":"background").apply();
         if (!foreground) return null;
@@ -119,7 +126,7 @@ final class Signals extends SQLiteOpenHelper {
     void exportAll(Writer out, String summary) throws Exception {
         SharedPreferences p=app.getSharedPreferences("user",0);
         JSONObject header=new JSONObject()
-          .put("format","yeji/1").put("version","0.5.0")
+          .put("format","yeji/1").put("version","0.6.0")
           .put("exportedAt",System.currentTimeMillis())
           .put("zone",java.util.TimeZone.getDefault().getID())
           .put("lastRead",p.getLong("synced",0))
