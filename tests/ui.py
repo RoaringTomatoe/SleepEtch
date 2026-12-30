@@ -2,7 +2,10 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-url=(Path(__file__).resolve().parents[1]/'SleepEtch-Preview.html').as_uri()
+url=(Path(__file__).resolve().parents[1]/'SleepEtch-Preview.html').as_uri()+'#classic'
+# Form-state regression tests. The real wheel gestures are covered by motion.py.
+def set_time(p,selector,value):
+    p.locator(selector).evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}",value)
 with sync_playwright() as pl:
     b=pl.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     p=b.new_page(locale='zh-CN',viewport={'width':360,'height':760},has_touch=True)
@@ -30,7 +33,7 @@ with sync_playwright() as pl:
     assert total()=='8小时38分'
     p.reload()
     assert total()=='8小时38分'
-    tap('record:0');tap('edit');p.fill('#endTime','14:00');tap('saveTime')
+    tap('record:0');tap('edit');set_time(p,'#endTime','14:00');tap('saveTime')
     assert total()=='8小时25分'
     tap('tab:trend');tap('period:30')
     assert p.locator('.bar').count()==30
@@ -38,8 +41,8 @@ with sync_playwright() as pl:
     tap('tab:settings');tap('guide');tap('next');tap('next');hold('.record');tap('practiceDone');tap('next')
     assert total()=='8小时25分'
     tap('add')
-    p.fill('#startDay',p.input_value('#endDay'))
-    for field,value in [('startTime','15:00'),('endTime','16:00')]:p.fill('#'+field,value)
+    assert p.input_value('#endDay')
+    for field,value in [('startTime','15:00'),('endTime','16:00')]:set_time(p,'#'+field,value)
     tap('saveTime')
     assert total()=='9小时25分'
     tap('record:0');tap('undo')

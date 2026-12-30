@@ -1,7 +1,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
-url=(Path(__file__).resolve().parents[1]/'SleepEtch-Preview.html').as_uri()
+url=(Path(__file__).resolve().parents[1]/'SleepEtch-Preview.html').as_uri()+'#classic'
 with sync_playwright() as pl:
  b=pl.chromium.launch(executable_path=os.getenv('CHROMIUM'))
  p=b.new_page(locale='zh-CN',viewport={'width':375,'height':800})

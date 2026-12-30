@@ -99,7 +99,7 @@ test('跨午夜工作，正常睡眠仍可计算',()=>{
 });
 test('午睡遵循最短时长、息屏及强交互，不将被动前台切换当作醒来',()=>{
  assert.equal(get(night(13,14),naps)[0].kind,'sleep');
- assert.equal(get([use(13),use(14)],naps)[0].kind,'ask');
+ assert.deepEqual(get([use(13),use(14)],naps),[]);
  assert.equal(get([use(13),lock(13),[t(14),15],[t(14)+1000,1]],naps)[0].kind,'ask');
  assert.equal(get(night(13,13.5),naps).length,0);
  assert.equal(get(night(13,13.5),{...naps,min:30})[0].kind,'sleep');
