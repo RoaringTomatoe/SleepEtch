@@ -13,6 +13,14 @@
 
 ![夜迹的日间与夜间界面](docs/appearance.png)
 
+## 0.6.0 测试版
+
+简体中文默认使用动效首页。点日期查看其他天，点目标进度条设置睡眠目标或减少动态效果。趋势图中断开的部分表示没有睡眠记录，这些日期不参与平均值计算。睡眠片段可以用右侧手柄调整显示顺序，实际时间和统计保持不变。点片段可以确认或修改。需要柱形图时，在设置中关闭「动效首页」。其他语言继续使用经典首页。
+
+补记、编辑、作息和工作时间使用双列 24 小时滚轮。上下滑动或点相邻数字微调，点上方的时间切换起止点。补记以醒来日期归档，入睡时间晚于醒来时间时自动按前一天处理。保存前会检查重叠及未来时间。
+
+测试包使用 `cn.yeji.sleepetch.review`，与 0.5.3 测试版同签名，可直接覆盖安装。与 0.5.0 正式版并存，安装本身不会迁移数据。若需迁移，先在旧版导出 JSON，再从新装测试版的首次语言页导入。确认记录完整前请保留旧版。上方下载链接仍指向 0.5.0 正式版。
+
 ## 安装和第一次使用
 
 **从 0.4.0 迁移时请先保留旧版。** 0.5.0 使用新的签名和包名 `cn.yeji.sleepetch`，可以与旧版同时安装。旧版的权限、桌面组件不会自动转移。
@@ -124,6 +132,8 @@ adb shell cmd jobscheduler run -f cn.yeji.sleepetch 701
 
 可在 Android Studio 打开工程。使用 AGP 8.7.3、Gradle 8.9、JDK 17 和 Android SDK 35，仓库未附 Gradle Wrapper。
 
+动效界面源码位于 `motion/`，仓库包含可离线运行的 `app/src/main/assets/motion.js`。修改 JSX 或动效样式后执行 `cd motion && npm ci && npm run build` 并回到项目根目录。Gradle 构建沿用正式包名，指定 `-Preview` 可构建独立测试包。下方的脚本默认使用独立测试包名。自建签名无法覆盖其他签名的安装包。
+
 Linux 上也可以用 JDK 17 或 21、SDK Platform 35、Build Tools 35.0.0 和 zip 独立构建。配置好 `ANDROID_HOME` 后执行下列命令。首次运行会在本机生成测试签名，源码中不附带私钥。
 
 ```sh
@@ -144,9 +154,12 @@ python tests/languages.py
 python tests/features.py
 python tests/welcome.py
 python tests/trends.py
+python tests/usage.py
+# 先运行 bash build.sh，再验证 APK 内的页面资源
+python tests/motion.py
 ```
 
-本版通过 29 项算法测试和 4 个时区的 1,000 组前后台计算对照。界面回归覆盖 12 种语言、两种主题、两种屏幕宽度、确认与修正、导出与清除流程。浏览器测试使用模拟桥接，不能代替 Android 设备测试。
+本版通过 33 项算法测试和 4 个时区的 1,000 组前后台计算对照。界面回归覆盖 12 种语言、两种主题、两种屏幕宽度、确认与修正、导出与清除流程。浏览器测试使用模拟桥接，不能代替 Android 设备测试。
 
 ## 反馈问题
 
