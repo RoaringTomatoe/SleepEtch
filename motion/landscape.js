@@ -1,7 +1,27 @@
 // Adapted from the SleepEtch landscape. Layers are rasterized only when the viewport changes.
 import ease from "bezier-easing"
 const fall=ease(.21,.65,.32,1)
-export function paint(c,w,h,day){
+// Clock bands deliberately avoid GPS. Phase uses mean synodic time, not local rise/set.
+export function season(t){
+ const hour=new Date(t).getHours()
+ return hour<5?5:hour<8?0:hour<12?1:hour<17?2:hour<19?3:hour<23?4:5
+}
+export function moonAge(t){
+ const n=(t-Date.UTC(2000,0,6,18,14))/(29.530588853*86400000)
+ return n-Math.floor(n)
+}
+export function paint(c,w,h,light,phase=light?1:4,time=Date.now()){
+ const day=phase<4
+ const skies=[
+  ['#b0b2e9','#ffc3ca','#ffdbb4','#fff3d2'],
+  ['#7ebfeb','#addeee','#dcf1f2','#fff0c4'],
+  ['#5bb5da','#a6d8d8','#ffedbb','#f7cca4'],
+  ['#574c98','#bc729b','#ff956e','#ffdfa0'],
+  ['#040e23','#071c39','#133459','#395786','#b49abd'],
+  ['#03071a','#090f2a','#102343','#293959','#55577a']
+ ]
+ const warm=phase===0||phase===3
+
  const d=Math.min(window.devicePixelRatio||1.5,2), small=w<650
  c.width=Math.round(w*d); c.height=Math.round(h*d)
  const g=c.getContext("2d"); g.scale(d,d)
@@ -12,12 +32,16 @@ export function paint(c,w,h,day){
  function glow(x,y,r,f){const l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,f);l.addColorStop(1,f.slice(0,7)+'00');rect(x-r,y-r,r*2,r*2,l)}
  function poly(p,f){g.fillStyle=f;g.beginPath();p.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill()}
  function disk(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
- const horiz=h*.64, mx=w*(small?.786:.713), my=h*(small?.305:.295)
- rect(0,0,w,h,day?grad(0,horiz,'#7ebfeb','#addeee','#dcf1f2','#fff0c4'):grad(0,horiz,'#040e23','#071c39','#133459','#395786','#b49abd'))
+ const hour=new Date(time).getHours()+new Date(time).getMinutes()/60
+ const moveSun=day && season(time)===phase
+ const height=moveSun?.406-.162*Math.sin(Math.PI*(hour-5)/14):[.375,.29,.255,.38,.305,.266][phase]
+ const horiz=h*.64, mx=w*(small?.786:.713), my=h*height
+ const sky=light&&!day?(phase===4?['#9baee7','#829cdc','#88abd4','#b8bfdf']:['#989ec9','#7b89b9','#617bad','#8f99c0']):skies[phase]
+ rect(0,0,w,h,grad(0,horiz,...sky))
  g.globalCompositeOperation='screen'
  glow(w*.74,h*.49,h*.45,day?'#ffcc7755':'#3992bb67')
  if(!day){
-   for(let i=0;i<w*1.1;i++){
+   for(let i=0;i<w*(phase===5?.50:1.1);i++){
      let x=rnd()*w,y=rnd()*h*.51,r=rnd()**6*1+.24
      g.globalAlpha=rnd()*.76+.2;disk(x,y,r,'#cef0ff')
      if(r>1.18){glow(x,y,6,'#88ebff99');rect(x-.3,y-3.3,.6,6.6,'white');rect(x-3.3,y-.3,6.6,.6,'white')}
@@ -33,7 +57,7 @@ export function paint(c,w,h,day){
      poly([[x,y+h*.095],[x+.78,y+h*.095],[x+len*.27+.78,y-len],[x+len*.27,y-len]],l)
     }
    }
-   arc(.046,'#54a1fd',.45,.18);arc(.003,'#2df8b6',.61,0);arc(-.046,'#37f8cc',.37,-.15);arc(.025,'#8d79ff',.27,.65)
+   if(phase!==5){arc(.046,'#54a1fd',.45,.18);arc(.003,'#2df8b6',.61,0);arc(-.046,'#37f8cc',.37,-.15);arc(.025,'#8d79ff',.27,.65)}
    g.globalAlpha=1
  }else{
    for(let i=0;i<11;i++){let x=rnd()*w,y=h*(.08+rnd()*.36);for(let j=0;j<30;j++){let s=rnd();g.beginPath();g.ellipse(x+s*170,y+Math.sin(s*5)*6,12+rnd()*36,rnd()*8+1,0,0,6.29);g.fillStyle='#ffffff25';g.fill()}}
@@ -41,9 +65,16 @@ export function paint(c,w,h,day){
  g.globalCompositeOperation='source-over'
  const R=h*(small?.043:.051)
  glow(mx,my,R*4.4,day?'#ffed9caa':'#fff5b85e');glow(mx,my,R*1.9,'#fff4bc56')
- if(day)disk(mx,my,R*1.12,'#ffffee')
+ if(day)disk(mx,my,R*(warm?1.26:1.1),warm?'#fff2c8':'#ffffee')
  else{
-  g.save();g.translate(mx,my);g.rotate(-.38);g.beginPath();g.arc(0,0,R,1.19,5.093);g.arc(.74*R,0,R,4.333,1.95,true);g.fillStyle='#fff6d0';g.fill();g.restore()
+  // Draw the illuminated hemisphere between the limb and elliptical terminator.
+  const age=moonAge(time),sign=age<.5?1:-1,cos=Math.cos(2*Math.PI*age)
+  g.save();g.translate(mx,my);g.rotate(-.27)
+  disk(0,0,R,phase===5?'#182540':'#304b68')
+  g.beginPath()
+  for(let i=0;i<=96;i++){const a=Math.PI*i/96;g.lineTo(sign*R*Math.sin(a),-R*Math.cos(a))}
+  for(let i=96;i>=0;i--){const a=Math.PI*i/96;g.lineTo(sign*R*Math.sin(a)*cos,-R*Math.cos(a))}
+  g.fillStyle='#fff6d0';g.fill();g.restore()
  }
  function ridge(profile,base,shade,shine,rough){
    let a=[], jitter=0, n=profile.length-1
@@ -53,6 +84,7 @@ export function paint(c,w,h,day){
      let y=base+(profile[i]+(profile[i+1]-profile[i])*(t-i))*h*.01+jitter+Math.sin(x*.092)*1.3+2*Math.sin(x*.057)
      a.push([x,y])
    }
+   if(warm)shade=(phase===0?['#c3a8cb','#998eb7','#736e9c']:['#a06683','#694c75','#493861'])[base<h*.50?0:base<h*.54?1:2]
    poly([...a,[w,horiz+6],[0,horiz+6]],shade)
    if(shine)for(let i=4;i<a.length-1;i+=3){
      let [x,y]=a[i];let z=Math.max(0,a[i-4][1]-y)
@@ -70,14 +102,14 @@ export function paint(c,w,h,day){
      poly([[x,yy-t*.06],[x+r*(.5+.52*rnd()),yy+t*.21],[x,yy+t*.15],[x-r*(.52+.43*rnd()),yy+t*.23]],f)
    }
  }
- const far=day?'#316e7c':'#0b223d',bank=day?'#1e5264':'#051329'
+ const far=warm?'#584567':day?'#316e7c':'#0b223d',bank=warm?'#362e55':day?'#1e5264':'#051329'
  for(let x=0;x<w;x+=2){let y=horiz-(3+5*Math.sin(x*.022)+9*Math.sin(x*.011)+8)*(.14+2*Math.abs(x/w-.62));rect(x,y,2.1,horiz-y+1,far);pine(x,y,3+rnd()*h*.035,far)}
  // Reflect the skyline across the water, broken into thin ripples.
  for(let y=0;y<h-horiz;y+=1){
    const dx=(rnd()-.5)*(2+Math.min(60,y*.55))
    g.drawImage(c,0,(horiz-1-y*.88)*d,w*d,d,dx-2,horiz+y,w+4,1.4)
  }
- rect(0,horiz,w,h-horiz,day?grad(horiz,h,'#78c9dd90','#c0e3ed','#eaf5f9'):grad(horiz,h,'#24537880','#0a2642bb','#061325'))
+ rect(0,horiz,w,h-horiz,warm?grad(horiz,h,'#f5948880','#967ca9','#746398'):day?grad(horiz,h,'#78c9dd90','#c0e3ed','#eaf5f9'):grad(horiz,h,'#24537880','#0a2642bb','#061325'))
  let hx=w*(small?.822:.796),hy=horiz+h*.016
  for(let x=0;x<w;x++){
   let k=x/w,t=Math.max(0,(k-(small?.695:.695))/.305)
@@ -115,8 +147,12 @@ export function paint(c,w,h,day){
    pine(x,y,h*(.025+rnd()*.31)*(1-t)+5,bank)
  }
  let m=g.createLinearGradient(0,0,w,0)
- m.addColorStop(0,day?'#bfe8faa8':'#051226f5');m.addColorStop(.24,day?'#c9edfd72':'#041126b8');m.addColorStop(.65,'#08142800')
+ if(!light&&day)rect(0,0,w,h*.61,grad(0,h*.61,'#000e266e','#000e2614'))
+ m.addColorStop(0,light?(day?'#d7edff90':'#e1edffde'):'#051226ea')
+ m.addColorStop(.28,light?(day?'#daefff64':'#d4e6ffae'):(day?'#07132cda':'#041126ab'))
+ m.addColorStop(.55,light?(day?'#e2f4fb38':'#d4e6ff68'):(day?'#07132c91':'#07132c4f'))
+ m.addColorStop(.86,light?'#d4e6ff00':'#07132c00')
  rect(0,0,w,h,m)
- rect(0,h*.69,w,h*.31,grad(h*.69,h,day?'#eaf5f900':'#06112300',day?'#edf6fbb0':'#06112394',day?'#edf6fb':'#061123'))
+ rect(0,h*.69,w,h*.31,grad(h*.69,h,light?'#eaf5f900':'#06112300',light?'#edf6fbb0':'#06112394',light?'#edf6fb':'#061123'))
 }
 

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 process.chdir(path.dirname(fileURLToPath(import.meta.url)))
-const {outputFiles}=await build({absWorkingDir:process.cwd(),entryPoints:['main.jsx'],bundle:true,write:false,minify:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'},loader:{'.css':'text'},target:'chrome89'})
+const {outputFiles}=await build({absWorkingDir:process.cwd(),entryPoints:['main.jsx'],bundle:true,write:false,minify:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'},loader:{'.css':'text','.webp':'dataurl'},target:'chrome89'})
 let licenses=''
 for(const name of Object.keys(JSON.parse(fs.readFileSync('package-lock.json')).packages)){
  if(!name||/esbuild/.test(name)||!fs.existsSync(name))continue

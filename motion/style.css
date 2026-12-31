@@ -104,3 +104,68 @@ header{height:88px;justify-content:space-between;gap:20px;position:relative}
 .point.tight.chosen i{width:10px;height:10px}
 @media(max-width:690px){.headline{height:1.12em}.metrics small{font-size:13px}.hero{padding-top:4px}}
 @media(max-width:365px){.headline{font-size:50px}.drums{margin:6px 0}.time-fields button span{font-size:13px;gap:4px}.time-fields button{padding:9px 2px}}
+
+/* Daylight, day navigation and the wake-date rhythm view */
+.sky.paused *,.sky.paused *:after{animation-play-state:paused!important}
+.sky.band5 .haze,.sky.band5 .shoot{display:none}
+.sky.band5 .stars{opacity:.42}
+.sky .mist{background:radial-gradient(ellipse 29% 4% at 42% 19%,#fff8e74a,transparent),radial-gradient(ellipse 36% 7% at 65% 34%,#ffffff4d,transparent);animation:drift 35s ease-in-out alternate infinite}
+@keyframes drift{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
+.hero{touch-action:pan-y}
+.scanning{animation:spin 1s linear infinite}
+.refreshed{animation:spin .64s cubic-bezier(.22,.68,.31,1.26)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rhythm{margin-top:16px;animation:appear .48s both}
+.rhythm .heading button{width:38px;height:40px}
+.rlegend{display:flex;gap:19px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:10px 0}
+.rlegend span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--violet);margin-right:7px}
+.rlegend span+span:before{background:var(--mint)}
+.rgrid{display:grid;grid-template-columns:42px minmax(0,1fr);margin-bottom:16px}
+.rdays{padding-top:28px}
+.rdays button{display:flex;justify-content:flex-start;width:100%;font-size:12px}
+.rline,.rdays button{height:35px}
+.rwindow{overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:thin}
+.rline{display:flex;width:100%;align-items:center;border-bottom:1px solid var(--edge);touch-action:pan-x pan-y}
+.rline.highlight{background:var(--high)}
+.rline i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--edge)}
+.rline b{position:absolute;min-width:2px;height:12px;border-radius:20px;background:linear-gradient(100deg,#8382ea,#c6bcfd);transform-origin:left}
+.rline b.nap{background:linear-gradient(90deg,#21af9c,#71e6cb)}
+.rticks{display:flex;height:28px;justify-content:space-between;align-items:center;color:var(--soft);font-size:13px}
+.rhythm>small{color:var(--soft);font-size:12px}
+.readout{font-size:13px;padding:12px 10px;background:var(--faint);border-radius:12px}
+.readout button{margin:3px 6px;color:var(--mint)}
+.intl .heading,.intl .avg{flex-wrap:wrap;gap:8px}
+.intl .goal{font-size:13px}.intl .period button{font-size:12px;padding:0 10px}
+.intl .stats>div{flex:1;font-size:12px}.intl .stats b{font-size:14px}
+.intl .metrics small{font-size:11px}
+@media(max-width:760px){.intl .nav button{padding:0 4px;font-size:12px}.intl .nav{width:100%}.intl .brand{max-width:43%;font-size:17px}.intl .actions{gap:4px}.intl .hero-num>span{font-size:.21em}.intl .headline{font-size:clamp(42px,13.8vw,70px)}.intl .duration{gap:.06em}.intl .missing{font-size:23px}.intl .history>button{flex-wrap:wrap;font-size:12px}.intl .metrics>div{padding:0 13px}.intl .record .item{font-size:13px}.intl .meta b{overflow-wrap:anywhere}.intl .metrics{max-width:100%}.intl .avg .duration{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.app *,.app *:after{animation:none!important;transition:none!important}}
+.app.quiet *,.app.quiet *:after{animation:none!important;transition:none!important}
+.more{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:22px auto 0}
+.more button{padding:11px 15px;border:1px solid var(--edge);border-radius:20px;font-size:13px;background:var(--faint);color:var(--soft)}
+@media(max-width:760px){
+ .intl .nav{width:max-content;max-width:calc(100vw - 20px);justify-content:center}
+ .intl .nav button{flex:1 1 auto;min-width:0;white-space:normal;padding:0 11px;gap:5px;line-height:1.12}
+ .intl .nav button span{overflow-wrap:anywhere;min-width:0}
+ .intl .brand b{font-size:17px;white-space:nowrap}
+ .intl .goal{width:auto;max-width:72%}
+ .intl .brand svg{width:22px}
+ .intl .actions .play{padding:5px 8px;max-width:94px;font-size:12px;overflow-wrap:anywhere}
+ .intl .history>button{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1fr);white-space:normal}
+ .intl .history>button>*{overflow-wrap:anywhere;min-width:0}
+ .intl .headline{height:1.44em}
+}
+@media(max-width:380px){.intl .nav svg{display:none}.intl .nav button{padding:0 12px;font-size:13px}.intl .nav{min-width:74%}}
+.intl .brand b{letter-spacing:0}
+@media(max-width:760px){
+ .intl .brand{max-width:none;flex-shrink:0}
+ .intl .nav{width:min(94vw,396px)}
+ .intl .nav button{flex:1 0 auto;font-size:12px;padding:0 6px;gap:4px}
+ .intl .nav button span{overflow-wrap:normal}
+}
+@media(max-width:380px){
+ .intl .brand b{font-size:15px}
+ .intl .nav button{padding:0 5px}
+}
+.day .round,.day .play{background:#f2f9ffbd}
+.app:not(.day) .round,.app:not(.day) .play{background:#071b3670}

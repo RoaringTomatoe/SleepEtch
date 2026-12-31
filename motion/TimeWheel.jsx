@@ -28,7 +28,7 @@ export function TimeWheel({label,unit,range,value,field,update,reduced,spring,cu
        slot.style.opacity=String(Math.max(0,1-.34*depth))
        slot.classList.toggle('centered',depth<.5)
      }
-     if(notify && sent!==current){ sent=current; latest.current.update(current) }
+     if(notify && sent!==current){ sent=current; window.wheelTick?.(); latest.current.update(current) }
    }
    // Motion may flush its last sample during stop(). Invalidate callbacks
    // before changing endpoints so a bedtime sample cannot modify wake time.
