@@ -119,6 +119,18 @@ public class Widgets extends AppWidgetProvider {
         label(g,p,brand+"  ·  "+stamp,pad,24*u,13*u,fg,w-2*pad);
         p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));
         label(g,p,value,pad,h*.49f,33*u,fg,end-pad);
+        // Thin local sleep-target track. No implied zero on days without data.
+        JSONArray series=d.optJSONArray("week");
+        JSONArray today=series==null?null:series.optJSONArray(6);
+        if(today!=null && today.optInt(0,-1)>0){
+            int goal=480;
+            try{goal=new JSONObject(c.getSharedPreferences("user",0).getString("state","{}")).optInt("goal",480);}catch(Exception ignored){}
+            float track=(end-pad)*.88f,y=h*.56f;
+            p.setColor(light?0x22123948:0x28ffffff);
+            g.drawRoundRect(pad,y,pad+track,y+3*u,2*u,2*u,p);
+            p.setColor(accent);
+            g.drawRoundRect(pad,y,pad+track*Math.min(1f,today.optInt(0)/Math.max(1f,goal)),y+3*u,2*u,2*u,p);
+        }
         if(pending){
             p.setColor(light?0xffb06714:0xffffca91);g.drawCircle(w-15*u,17*u,4*u,p);
         }

@@ -55,6 +55,22 @@ final class Transfer {
         int goal=raw.optInt("goal",480);
         if (goal>=360 && goal<=540 && goal%60==0) p.put("goal",goal);
         p.put("quiet",raw.optBoolean("quiet")).put("classic",raw.optBoolean("classic"));
+        p.put("haptics",raw.optBoolean("haptics",true)).put("solar",raw.optBoolean("solar",true));
+        if(raw.optBoolean("keepYear")){
+            JSONObject days=raw.optJSONObject("diary"),cleaned=new JSONObject();
+            if(days!=null){
+                require(days.length()<=900);
+                for(Iterator<String> it=days.keys();it.hasNext();){
+                    String k=it.next();
+                    require(java.time.LocalDate.parse(k).toString().equals(k));
+                    JSONArray d=days.getJSONArray(k);
+                    require(d.length()==4 && d.getInt(0)>0 && d.getInt(0)<=3000);
+                    for(int a=1;a<=3;a++)require(d.getInt(a)>=0 && d.getInt(a)<1440);
+                    cleaned.put(k,new JSONArray().put(d.getInt(0)).put(d.getInt(1)).put(d.getInt(2)).put(d.getInt(3)));
+                }
+            }
+            p.put("keepYear",true).put("diary",cleaned);
+        }
         JSONArray edits=raw.getJSONArray("edits"),list=new JSONArray();
         for(int i=0;i<edits.length();i++){
             JSONObject x=edits.getJSONObject(i),y=new JSONObject();
@@ -103,7 +119,7 @@ final class Transfer {
                 r.endObject();require(r.peek()==JsonToken.END_DOCUMENT);
             }
             require("yeji/1".equals(format) && seen && state!=null && style!=null && floor>=0 && floor<=now);
-            one(version,"0.4.0","0.5.0","0.5.1","0.5.2","0.5.3","0.6.0");
+            one(version,"0.4.0","0.5.0","0.5.1","0.5.2","0.5.3","0.6.0","1.0.0-rc1");
             String theme=one(style.optString("theme","auto"),"auto","night","day");
             String lang=one(style.optString("lang","auto"),"auto","zh-Hans","zh-Hant","en","ja","ko","fr","de","it","es-ES","pt-BR","pl","ru");
             String look=new JSONObject().put("theme",theme).put("lang",lang).put("languageConfirmed",true).toString();

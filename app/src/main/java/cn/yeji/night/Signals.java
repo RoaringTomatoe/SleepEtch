@@ -65,11 +65,11 @@ final class Signals extends SQLiteOpenHelper {
         long now = System.currentTimeMillis();
         SharedPreferences p = app.getSharedPreferences("user",0);
         long floor = p.getLong("floor",0);
-        long start = Math.max(floor, Math.max(now-5*DAY, p.getLong("synced",0)-900000));
-        if (start>now) start = Math.max(floor,now-5*DAY);
+        long start = Math.max(floor, Math.max(now-8*DAY, p.getLong("synced",0)-900000));
+        if (start>now) start = Math.max(floor,now-8*DAY);
         long lastBackfill=p.getLong("lastBackfill",0);
         boolean backfill=foreground && (manual || now<lastBackfill || now-lastBackfill>=6*3600000L);
-        if(backfill)start=Math.max(floor,Math.min(start,now-2*DAY));
+        if(backfill)start=Math.max(floor,Math.min(start,now-(manual?8:2)*DAY));
         SQLiteDatabase db = getWritableDatabase();
         boolean access = allowed(app);
         boolean setup=p.contains("state");
@@ -80,7 +80,9 @@ final class Signals extends SQLiteOpenHelper {
           try (HourStore q=new HourStore(db)) {
             q.expire(now-33*DAY);
             if(access && setup && start<=now) {
-                UsageEvents list = usage.queryEvents(start, now+1);
+                // Keep each binder response small, including on phones with dense event histories.
+                for(long slice=start;slice<=now;slice+=6*3600000L){
+                UsageEvents list = usage.queryEvents(slice,Math.min(slice+6*3600000L,now+1));
                 if(list!=null) {
                     UsageEvents.Event e = new UsageEvents.Event();
                     while(list.hasNextEvent()) {
@@ -95,8 +97,11 @@ final class Signals extends SQLiteOpenHelper {
                             default: break;
                         }
                     }
+                }
+                }
+                if(foreground){
                     // A real foreground entry can close a gap before Android flushes its event log.
-                    if(foreground && opened>=floor) q.insert(opened/1000*1000,7);
+                    if(opened>=floor && opened<=now) q.insert(opened/1000*1000,7);
                 }
             }
           }
@@ -112,6 +117,7 @@ final class Signals extends SQLiteOpenHelper {
         // Delta-coded seconds, followed by the event kind. No intermediate object per event.
         StringBuilder result=new StringBuilder(8192);
         result.append("{now:").append(now).append(",access:").append(access)
+              .append(",lastRead:").append(p.getLong("synced",0)).append(",start:").append(start)
               .append(",ready:").append(available).append(",ticks:[");
         long[] prev={0};
         HourStore.read(db,now,(t,kind)->{
@@ -126,7 +132,7 @@ final class Signals extends SQLiteOpenHelper {
     void exportAll(Writer out, String summary) throws Exception {
         SharedPreferences p=app.getSharedPreferences("user",0);
         JSONObject header=new JSONObject()
-          .put("format","yeji/1").put("version","0.6.0")
+          .put("format","yeji/1").put("version","1.0.0-rc1")
           .put("exportedAt",System.currentTimeMillis())
           .put("zone",java.util.TimeZone.getDefault().getID())
           .put("lastRead",p.getLong("synced",0))

@@ -9,9 +9,9 @@ public final class SyncJob extends JobService {
         if(!Signals.allowed(c) || !c.getSharedPreferences("user",0).contains("state")) { js.cancel(701); return; }
         long interval=Widgets.present(c)?30*60000L:6*3600000L;
         JobInfo prev=js.getPendingJob(701);
-        if(prev==null||prev.getIntervalMillis()!=interval) {
+        if(prev==null||prev.getIntervalMillis()!=interval||!prev.isPersisted()) {
             js.schedule(new JobInfo.Builder(701,new ComponentName(c,SyncJob.class))
-                .setPeriodic(interval).build());
+                .setPersisted(true).setPeriodic(interval).build());
         }
     }
     @Override public boolean onStartJob(JobParameters params) {

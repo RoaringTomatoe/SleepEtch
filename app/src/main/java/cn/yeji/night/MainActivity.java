@@ -34,6 +34,7 @@ public final class MainActivity extends Activity {
         if(state==null)pendingFile().delete();
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
         web=new WebView(this);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(SleepEtchApp.isLight(this)?0xffeff7f8:0xff0a1325));
         frame.addView(web);
         web.setBackgroundColor(SleepEtchApp.isLight(this)?Color.rgb(239,247,248):Color.rgb(10,19,37));
         if(android.os.Build.VERSION.SDK_INT>=35) {
@@ -101,7 +102,7 @@ public final class MainActivity extends Activity {
         long time=opened;
         Signals.IO.execute(()->{
             try(Signals store=new Signals(this)) {
-                if(prefs.contains("state")) SyncJob.schedule(this);
+                if(prefs.contains("state"))try{SyncJob.schedule(this);}catch(RuntimeException ignored){}
                 String json=store.scan(time,true,manual);
                 runOnUiThread(()->{
                     if(generation==ticket && active) web.evaluateJavascript("receive("+json+")",null);
@@ -189,7 +190,61 @@ public final class MainActivity extends Activity {
         });
     }
 
+    private ComponentName launcher(int i){
+        return new ComponentName(this,"cn.yeji.night.Launch"+i);
+    }
+    private int currentIcon(){
+        for(int i=1;i<5;i++)if(getPackageManager().getComponentEnabledSetting(launcher(i))==1)return i;
+        return 0;
+    }
+    private void switchIcon(int index){
+        android.content.pm.PackageManager manager=getPackageManager();
+        int flag=android.content.pm.PackageManager.DONT_KILL_APP;
+        if(android.os.Build.VERSION.SDK_INT>=33){
+            java.util.List<android.content.pm.PackageManager.ComponentEnabledSetting> changes=new java.util.ArrayList<>();
+            for(int i=0;i<5;i++)changes.add(new android.content.pm.PackageManager.ComponentEnabledSetting(launcher(i),i==index?1:2,flag));
+            manager.setComponentEnabledSettings(changes);
+        }else{
+            // Never leave the user without a launcher, even after interruption.
+            manager.setComponentEnabledSetting(launcher(index),1,flag);
+            for(int i=0;i<5;i++)if(i!=index)manager.setComponentEnabledSetting(launcher(i),2,flag);
+        }
+    }
+    private void writePoster(String image,int year){
+        android.content.ContentResolver resolver=getContentResolver();
+        Uri uri=null;
+        boolean ok=false;
+        try{
+            byte[] bytes=android.util.Base64.decode(image,android.util.Base64.DEFAULT);
+            if(bytes.length<30||bytes[0]!=(byte)137||bytes[1]!=80||bytes[2]!=78||bytes[3]!=71)throw new IOException();
+            ContentValues v=new ContentValues();
+            v.put("_display_name","SleepEtch-"+year+".png");
+            v.put("mime_type","image/png");
+            v.put("relative_path","Pictures/SleepEtch");
+            v.put("is_pending",1);
+            uri=resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,v);
+            if(uri==null)throw new IOException();
+            try(OutputStream out=resolver.openOutputStream(uri)){out.write(bytes);}
+            v.clear();v.put("is_pending",0);
+            ok=resolver.update(uri,v,null,null)==1;
+        }catch(Exception ignored){}
+        if(!ok && uri!=null)try{resolver.delete(uri,null,null);}catch(Exception ignored){}
+        String key=ok?"posterSaved":"exportFail";
+        runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript("tell(tr('"+key+"'))",null);});
+    }
     private final class Bridge {
+        @JavascriptInterface public int appIcon(){return currentIcon();}
+        @JavascriptInterface public boolean chooseIcon(int i){
+            if(i<0||i>4)return false;
+            try{switchIcon(i);return currentIcon()==i;}catch(RuntimeException e){return false;}
+        }
+        @JavascriptInterface public void tick(){
+            runOnUiThread(()->{if(active&&!isDestroyed())web.performHapticFeedback(
+                android.os.Build.VERSION.SDK_INT>=34?HapticFeedbackConstants.SEGMENT_TICK:HapticFeedbackConstants.CLOCK_TICK);});
+        }
+        @JavascriptInterface public void poster(String png,int year){
+            if(png.length()<12000000 && year>1900 && year<10000)Signals.IO.execute(()->writePoster(png,year));
+        }
         @JavascriptInterface public void restore(){
             runOnUiThread(()->{
                 if(restoring || isDestroyed() || prefs.contains("state"))return;
@@ -266,6 +321,7 @@ public final class MainActivity extends Activity {
                     try(Signals s=new Signals(MainActivity.this)) {
                         pendingFile().delete();
                         s.erase();
+                        try{switchIcon(0);}catch(RuntimeException ignored){}
                         Widgets.refresh(MainActivity.this);
                     }catch(Exception err){
                         runOnUiThread(()->web.evaluateJavascript("resetting=false;tell(tr('clearFail'))",null));
