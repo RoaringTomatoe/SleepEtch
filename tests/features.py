@@ -21,6 +21,7 @@ with sync_playwright() as pl:
         act('write')
     data=json.loads(download.value.path().read_text())
     assert len(data['history']['days'])==30 and len(data['events'])>100 and data['demo']
+    p.add_init_script("Date.now=()=>new Date(2027,0,1,16,30).getTime()")
     p.add_init_script("""window.Night={
       locales(){return 'zh-CN'},state(){return sessionStorage.saved||'{"done":true}'},
       save(s){sessionStorage.saved=s},look(){},appearance(){return '{}'},

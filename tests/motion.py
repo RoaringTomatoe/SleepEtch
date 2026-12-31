@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory() as td, zipfile.ZipFile(apk) as z, sync_playwr
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.set_default_timeout(5000)
+    p.add_init_script("Date.now=()=>new Date(2027,0,1,16,30).getTime()")
     p.add_init_script("""window.Night={
       appearance(){return sessionStorage.style||'{}'}, look(d,s){if(s)sessionStorage.style=s},
       locales(){return 'zh-CN'}, state(){return sessionStorage.saved||''},
