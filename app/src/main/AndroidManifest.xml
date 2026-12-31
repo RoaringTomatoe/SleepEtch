@@ -1,15 +1,47 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
     <application android:name=".SleepEtchApp" android:label="@string/app_name" android:icon="@drawable/moon" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:theme="@style/Night">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
             android:configChanges="uiMode|locale|layoutDirection|orientation|screenSize|keyboardHidden|smallestScreenSize"
             android:windowSoftInputMode="adjustResize">
+        </activity>
+        <activity-alias android:name="cn.yeji.night.Launch0" android:targetActivity="cn.yeji.night.MainActivity"
+            android:enabled="true" android:exported="true" android:icon="@drawable/moon" android:roundIcon="@drawable/moon">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias android:name="cn.yeji.night.Launch1" android:targetActivity="cn.yeji.night.MainActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/tide" android:roundIcon="@mipmap/tide">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="cn.yeji.night.Launch2" android:targetActivity="cn.yeji.night.MainActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/dawn" android:roundIcon="@mipmap/dawn">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="cn.yeji.night.Launch3" android:targetActivity="cn.yeji.night.MainActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/fox" android:roundIcon="@mipmap/fox">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="cn.yeji.night.Launch4" android:targetActivity="cn.yeji.night.MainActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/orbit" android:roundIcon="@mipmap/orbit">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <service android:name=".SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
         <receiver android:name=".Widgets" android:exported="false" android:label="@string/widget_day">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
