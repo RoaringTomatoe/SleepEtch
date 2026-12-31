@@ -12,7 +12,7 @@ mkdir "$OUT/classes" "$OUT/dex"
 "$BT/aapt2" compile --dir "$SRC/res" -o "$OUT/resources.zip"
 sed 's/<manifest /<manifest package="cn.yeji.night" /' "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 "$BT/aapt2" link -I "$JAR" --manifest "$OUT/AndroidManifest.xml" -A "$SRC/assets" \
-    --min-sdk-version 29 --target-sdk-version 35 --rename-manifest-package cn.yeji.sleepetch.review --version-code 10 --version-name 0.6.0 --java "$OUT" \
+    --min-sdk-version 29 --target-sdk-version 35 --rename-manifest-package cn.yeji.sleepetch.review --version-code 11 --version-name 1.0.0-rc1 --java "$OUT" \
     -o "$OUT/raw.apk" "$OUT/resources.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 17 -target 17 -encoding UTF-8 -cp "$JAR" -d "$OUT/classes" "$OUT"/cn/yeji/night/R.java "$SRC"/java/cn/yeji/night/*.java
 "$BT/d8" --min-api 29 --lib "$JAR" --output "$OUT/dex" "$OUT"/classes/cn/yeji/night/*.class
