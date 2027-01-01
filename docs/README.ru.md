@@ -4,9 +4,9 @@
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · **Русский**
 
-**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+**[Android 10+ · SleepEtch 1.0.0-rc2 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SleepEtch-1.0.0-rc2.apk)** · [5 × APK](https://github.com/RoaringTomatoe/SleepEtch/releases/tag/v1.0.0-rc2) · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SHA256SUMS.txt)
 
-> Сохраните 0.4.0 и экспортируйте JSON. Версия 0.5.0 имеет новую подпись и устанавливается отдельно. Импортируйте файл на первом экране выбора языка, проверьте записи и снова разрешите доступ к статистике использования. Масштаб графика меняется автоматически, в настройках виден расход памяти.
+> RC2 обновляет RC1 и устанавливается отдельно от 0.5.0. Экспортируйте JSON и импортируйте его на первом экране выбора языка. Если значок не изменился, добавьте ярлык в настройках или выберите один из пяти APK с нужным значком.
 
 SleepEtch оценивает сон по перерывам в использовании телефона. Оценка точнее, если вы быстро засыпаете, отложив телефон, и берёте его сразу после пробуждения. Одно лишь включение экрана не означает пробуждения. Чтение и просмотр видео могут исказить результат. Приложение не измеряет качество сна.
 

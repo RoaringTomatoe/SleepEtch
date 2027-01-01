@@ -4,9 +4,9 @@ Idée et suggestions de [@RoaringTomatoe](https://github.com/RoaringTomatoe). D�
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Français** · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+**[Android 10+ · SleepEtch 1.0.0-rc2 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SleepEtch-1.0.0-rc2.apk)** · [5 × APK](https://github.com/RoaringTomatoe/SleepEtch/releases/tag/v1.0.0-rc2) · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SHA256SUMS.txt)
 
-> Gardez 0.4.0 et exportez le JSON. La version 0.5.0 utilise une nouvelle signature et s’installe à part. Importez le fichier dès le choix de la langue, vérifiez vos données et réautorisez l’accès aux statistiques d’utilisation. Échelle adaptative et détails du stockage dans les réglages.
+> RC2 met à jour RC1 et s’installe séparément de 0.5.0. Exportez le JSON puis importez-le sur le premier écran de langue. Si l’ancienne icône reste visible, ajoutez un raccourci dans les réglages ou choisissez un seul des cinq APK selon son icône.
 
 SleepEtch estime votre sommeil à partir des pauses entre deux utilisations du téléphone. Les estimations sont plus pertinentes si vous vous endormez vite et reprenez votre téléphone au réveil. Un écran qui s’allume ne suffit pas à signaler un réveil. La lecture et les vidéos peuvent fausser les résultats. La qualité du sommeil n’est pas mesurée.
 

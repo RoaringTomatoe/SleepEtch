@@ -4,9 +4,9 @@
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+**[Android 10+ · SleepEtch 1.0.0-rc2 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SleepEtch-1.0.0-rc2.apk)** · [5 × APK](https://github.com/RoaringTomatoe/SleepEtch/releases/tag/v1.0.0-rc2) · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SHA256SUMS.txt)
 
-> 0.4.0을 유지하고 먼저 JSON을 내보내세요. 0.5.0은 새 서명으로 별도 설치됩니다. 첫 언어 화면에서 파일을 가져와 기록을 확인한 뒤 사용 정보 접근을 다시 허용하세요. 차트 눈금이 자동으로 조정되며 설정에서 저장 공간을 확인할 수 있습니다.
+> RC1은 바로 업데이트할 수 있습니다. 0.5.0과는 별도로 설치되므로 먼저 JSON을 내보내고 첫 언어 화면에서 가져오세요. 아이콘이 바뀌지 않으면 설정에서 바로가기를 추가하거나 원하는 아이콘의 APK 하나를 선택하세요.
 
 휴대폰을 사용하지 않은 시간을 바탕으로 수면을 추정합니다. 휴대폰을 내려놓고 바로 잠들거나 깨어나자마자 사용하는 분께 잘 맞습니다. 화면이 켜진 것만으로 기상으로 보지 않습니다. 독서나 영상 시청을 수면으로 오인할 수 있으며 수면의 질은 측정하지 않습니다.
 

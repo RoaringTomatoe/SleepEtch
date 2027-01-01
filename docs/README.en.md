@@ -4,9 +4,9 @@
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+**[Android 10+ · SleepEtch 1.0.0-rc2 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SleepEtch-1.0.0-rc2.apk)** · [5 × APK](https://github.com/RoaringTomatoe/SleepEtch/releases/tag/v1.0.0-rc2) · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SHA256SUMS.txt)
 
-> Keep 0.4.0 installed and export your JSON first. Version 0.5.0 installs separately with a new signature. Import the file on the first language screen, check your records, then grant Usage Access again. Trends now use adaptive ticks. Storage details are in Settings.
+> RC2 updates RC1 in place. It installs separately from 0.5.0. Export JSON first and import it on the initial language screen. If your launcher keeps the old icon, add a shortcut in Settings or choose an APK with the matching icon. Install just one of the five.
 
 SleepEtch estimates sleep from gaps in Android usage events. It works best if you fall asleep soon after putting your phone down and reach for it as soon as you wake up. A lit screen alone does not mean you are awake. Reading or watching a film can look like sleep. The app cannot assess sleep quality or stages.
 

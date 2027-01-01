@@ -4,9 +4,9 @@
 
 [简体中文](../README.md) · **繁體中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Polski](README.pl.md) · [Русский](README.ru.md)
 
-**[Android 10+ · SleepEtch 0.5.0 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk)** · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v0.5.0/SleepEtch-0.5.0.apk.sha256)
+**[Android 10+ · SleepEtch 1.0.0-rc2 APK](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SleepEtch-1.0.0-rc2.apk)** · [5 × APK](https://github.com/RoaringTomatoe/SleepEtch/releases/tag/v1.0.0-rc2) · [SHA-256](https://github.com/RoaringTomatoe/SleepEtch/releases/download/v1.0.0-rc2/SHA256SUMS.txt)
 
-> 請保留 0.4.0，先匯出 JSON。0.5.0 使用新簽章，可並存安裝。在首次語言確認頁匯入檔案，核對記錄後重新授予使用情形存取權。趨勢刻度會自動調整，設定中可查看儲存明細。
+> RC2 可直接更新 RC1，與 0.5.0 分開安裝。請先匯出 JSON，在首次語言頁匯入。若桌面圖示未變，請在設定中加入捷徑，或選擇對應圖示的 APK。五款只需安裝一款。
 
 夜跡從手機使用間隔推估睡眠。放下手機很快入睡、醒來就拿起手機的人，估算通常更貼近實際。單純亮屏不代表醒來，長時間看影片、讀書也可能誤判。這些記錄無法判斷睡眠品質。
 
