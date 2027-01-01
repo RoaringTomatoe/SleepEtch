@@ -338,7 +338,8 @@ function previewHour(i){
 function iconSheet(choice=currentIcon()){
  show(sheetHead(tr('icons'))+'<div class="icons">'+ui.icons.map((src,i)=>btn('previewIcon:'+i,
    (src?'<img alt="" src="'+src+'">':'<span class="legacyIcon">'+icon('moon')+'</span>')+'<span>'+iconNames()[i]+'</span>'+(i===choice?icon('check'):''),
-   'icoPick '+(i===choice?'selected':''))).join('')+'</div><p>'+tr('iconHint')+'</p>'+btn('setIcon:'+choice,tr('save'),'primary'),'icons')
+   'icoPick '+(i===choice?'selected':''))).join('')+'</div><p>'+tr('iconHint')+'</p>'+btn('setIcon:'+choice,tr('save'),'primary')+
+   (!demo&&Night.pinIcon&&choice===currentIcon()?btn('pinIcon',tr('pinAction'),'cancel')+'<p>'+tr('pinNote')+'</p>':''),'icons')
 }
 let tickTime=-100
 window.wheelTick=()=>{
@@ -494,7 +495,7 @@ function settings(){
   ${!demo&&typeof Night.storage==='function'?menu('chart',tr('storage'),'storage'):''}
   ${menu('book',tr('guide'),'guide')+menu('moon',tr('info'),'info')+menu('export',tr('export'),'export','JSON')+menu('trash',demo?tr('resetDemo'):tr('allClear'),'clear')}
   </div>${native?btn(demo?'leave':'demo',demo?tr('return'):tr('tryDemo'),'soft'):btn('guide',tr('guide'),'soft')}
-  <div class="nudge">${tr('fullTitle')} 1.0.0-rc1 · ${tr('local')}</div>`
+  <div class="nudge">${tr('fullTitle')} 1.0.0-rc2 · ${tr('local')}</div>`
 }
 function wheelFields(left,right,a,b,labelA,labelB,overnight=false){
  if(!ui)return '<div class="when"><label>'+labelA+'<input type="time" id="'+left+'" value="'+a+'"></label><label>'+labelB+'<input type="time" id="'+right+'" value="'+b+'"></label></div>';
@@ -688,6 +689,9 @@ function run(action){
     case 'status':checkSheet();break;
     case 'icons':iconSheet();break;
     case 'previewIcon':iconSheet(Number(v));break;
+    case 'pinIcon':
+      if(!demo&&Night.pinIcon)tell(tr(Night.pinIcon()))
+      break
     case 'setIcon':{
       if(demo)prefs.sampleIcon=Number(v);
       else if(!Night.chooseIcon||!Night.chooseIcon(Number(v))){tell(tr('tryAgain'));break}
