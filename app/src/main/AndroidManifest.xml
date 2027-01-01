@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
-    <application android:name=".SleepEtchApp" android:label="@string/app_name" android:icon="@drawable/moon" android:allowBackup="false"
+    <application android:name=".SleepEtchApp" android:label="@string/app_name" android:icon="@drawable/moon" android:roundIcon="@drawable/moon" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:theme="@style/Night">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
             android:configChanges="uiMode|locale|layoutDirection|orientation|screenSize|keyboardHidden|smallestScreenSize"
