@@ -132,7 +132,7 @@ final class Signals extends SQLiteOpenHelper {
     void exportAll(Writer out, String summary) throws Exception {
         SharedPreferences p=app.getSharedPreferences("user",0);
         JSONObject header=new JSONObject()
-          .put("format","yeji/1").put("version","1.0.0-rc1")
+          .put("format","yeji/1").put("version","1.0.0-rc2")
           .put("exportedAt",System.currentTimeMillis())
           .put("zone",java.util.TimeZone.getDefault().getID())
           .put("lastRead",p.getLong("synced",0))

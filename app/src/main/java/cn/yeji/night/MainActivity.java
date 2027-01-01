@@ -2,6 +2,11 @@ package cn.yeji.night;
 
 import android.app.Activity;
 import android.content.*;
+import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
+import java.util.Collections;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -31,6 +36,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs=getSharedPreferences("user",MODE_PRIVATE);
+        reconcileLauncher();
         if(state==null)pendingFile().delete();
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
         web=new WebView(this);
@@ -193,22 +199,68 @@ public final class MainActivity extends Activity {
     private ComponentName launcher(int i){
         return new ComponentName(this,"cn.yeji.night.Launch"+i);
     }
-    private int currentIcon(){
-        for(int i=1;i<5;i++)if(getPackageManager().getComponentEnabledSetting(launcher(i))==1)return i;
+    private static final int[] ICONS={R.drawable.moon,R.mipmap.tide,R.mipmap.dawn,R.mipmap.fox,R.mipmap.orbit};
+    private static final String PIN_ID="sleepetch.home";
+    private int edition(){
+        int icon=getApplicationInfo().icon;
+        for(int i=1;i<ICONS.length;i++)if(ICONS[i]==icon)return i;
         return 0;
+    }
+    private int currentIcon(){
+        for(int i=0;i<ICONS.length;i++)
+            if(getPackageManager().getComponentEnabledSetting(launcher(i))==PackageManager.COMPONENT_ENABLED_STATE_ENABLED)return i;
+        return edition();
+    }
+    private boolean resolvesOnly(int i){
+        Intent query=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(getPackageName());
+        java.util.List<android.content.pm.ResolveInfo> entries=getPackageManager().queryIntentActivities(query,0);
+        return entries.size()==1 && launcher(i).getClassName().equals(entries.get(0).activityInfo.name);
+    }
+    private void reconcileLauncher(){
+        // Explicit component states survive APK upgrades. Keep the RC1 choice on a
+        // standard upgrade, but apply an explicitly installed edition once.
+        try{
+            SharedPreferences state=getSharedPreferences("launcher",MODE_PRIVATE);
+            int style=edition();
+            int wanted=state.getInt("edition",0)!=style ? style : currentIcon();
+            if(!resolvesOnly(wanted))switchIcon(wanted);
+            if(resolvesOnly(wanted))state.edit().putInt("edition",style).apply();
+        }catch(RuntimeException ignored){}
     }
     private void switchIcon(int index){
         android.content.pm.PackageManager manager=getPackageManager();
         int flag=android.content.pm.PackageManager.DONT_KILL_APP;
         if(android.os.Build.VERSION.SDK_INT>=33){
             java.util.List<android.content.pm.PackageManager.ComponentEnabledSetting> changes=new java.util.ArrayList<>();
-            for(int i=0;i<5;i++)changes.add(new android.content.pm.PackageManager.ComponentEnabledSetting(launcher(i),i==index?1:2,flag));
+            for(int i=0;i<ICONS.length;i++)changes.add(new android.content.pm.PackageManager.ComponentEnabledSetting(launcher(i),i==index?1:2,flag));
             manager.setComponentEnabledSettings(changes);
         }else{
             // Never leave the user without a launcher, even after interruption.
             manager.setComponentEnabledSetting(launcher(index),1,flag);
-            for(int i=0;i<5;i++)if(i!=index)manager.setComponentEnabledSetting(launcher(i),2,flag);
+            for(int i=0;i<ICONS.length;i++)if(i!=index)manager.setComponentEnabledSetting(launcher(i),2,flag);
         }
+    }
+    private ShortcutInfo homeShortcut(int i){
+        Intent open=new Intent(this,MainActivity.class).setAction(Intent.ACTION_VIEW)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return new ShortcutInfo.Builder(this,PIN_ID).setActivity(launcher(i))
+            .setShortLabel(getString(R.string.app_name).replace(" 1.0 RC2",""))
+            .setIcon(Icon.createWithResource(this,ICONS[i])).setIntent(open).build();
+    }
+    // Never ask for a pin on startup or when the user just changes an icon.
+    private String syncShortcut(int i,boolean request){
+        try{
+            ShortcutManager sm=getSystemService(ShortcutManager.class);
+            if(sm==null)return "pinUnavailable";
+            for(ShortcutInfo item:sm.getPinnedShortcuts()){
+                if(!PIN_ID.equals(item.getId()))continue;
+                if(!item.isEnabled())sm.enableShortcuts(Collections.singletonList(PIN_ID));
+                return sm.updateShortcuts(Collections.singletonList(homeShortcut(i)))?"pinUpdated":"tryAgain";
+            }
+            if(request && sm.isRequestPinShortcutSupported() && sm.requestPinShortcut(homeShortcut(i),null))
+                return "pinRequested";
+            return "pinUnavailable";
+        }catch(RuntimeException e){return "tryAgain";}
     }
     private void writePoster(String image,int year){
         android.content.ContentResolver resolver=getContentResolver();
@@ -236,7 +288,18 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public int appIcon(){return currentIcon();}
         @JavascriptInterface public boolean chooseIcon(int i){
             if(i<0||i>4)return false;
-            try{switchIcon(i);return currentIcon()==i;}catch(RuntimeException e){return false;}
+            try{
+                switchIcon(i);
+                if(!resolvesOnly(i))return false;
+                syncShortcut(i,false);
+                return true;
+            }catch(RuntimeException e){return false;}
+        }
+        @JavascriptInterface public String pinIcon(){
+            try{
+                int i=currentIcon();
+                return resolvesOnly(i)?syncShortcut(i,true):"tryAgain";
+            }catch(RuntimeException e){return "tryAgain";}
         }
         @JavascriptInterface public void tick(){
             runOnUiThread(()->{if(active&&!isDestroyed())web.performHapticFeedback(
@@ -321,7 +384,7 @@ public final class MainActivity extends Activity {
                     try(Signals s=new Signals(MainActivity.this)) {
                         pendingFile().delete();
                         s.erase();
-                        try{switchIcon(0);}catch(RuntimeException ignored){}
+                        try{switchIcon(edition());syncShortcut(edition(),false);}catch(RuntimeException ignored){}
                         Widgets.refresh(MainActivity.this);
                     }catch(Exception err){
                         runOnUiThread(()->web.evaluateJavascript("resetting=false;tell(tr('clearFail'))",null));

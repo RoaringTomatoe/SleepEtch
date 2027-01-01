@@ -119,7 +119,7 @@ final class Transfer {
                 r.endObject();require(r.peek()==JsonToken.END_DOCUMENT);
             }
             require("yeji/1".equals(format) && seen && state!=null && style!=null && floor>=0 && floor<=now);
-            one(version,"0.4.0","0.5.0","0.5.1","0.5.2","0.5.3","0.6.0","1.0.0-rc1");
+            one(version,"0.4.0","0.5.0","0.5.1","0.5.2","0.5.3","0.6.0","1.0.0-rc1","1.0.0-rc2");
             String theme=one(style.optString("theme","auto"),"auto","night","day");
             String lang=one(style.optString("lang","auto"),"auto","zh-Hans","zh-Hant","en","ja","ko","fr","de","it","es-ES","pt-BR","pl","ru");
             String look=new JSONObject().put("theme",theme).put("lang",lang).put("languageConfirmed",true).toString();
