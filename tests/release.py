@@ -23,6 +23,7 @@ with TemporaryDirectory() as work,ZipFile(root/'build/local/SleepEtch.apk') as a
      state(){return sessionStorage.saved||'{"done":true}'},appearance(){return sessionStorage.look||'{}'},
      save(s){sessionStorage.saved=s},look(d,s){if(s)sessionStorage.look=s},locales(){return 'zh-CN'},
      widget(s){window.summarySent=JSON.parse(s)},poster(s,y){window.sent=[s,y]},
+     pinIcon(){window.pinCount=(window.pinCount||0)+1;return window.pinResult||'pinRequested'},
      chooseIcon(i){sessionStorage.icon=i;return true},appIcon(){return Number(sessionStorage.icon||0)},
      tick(){window.ticks=(window.ticks||0)+1},rescan(){window.scanned=true;scan()}
     }
@@ -54,6 +55,14 @@ with TemporaryDirectory() as work,ZipFile(root/'build/local/SleepEtch.apk') as a
         act('previewIcon:'+str(i));act('setIcon:'+str(i))
         assert ev('Night.appIcon()')==i
         act('icons')
+    assert not ev('window.pinCount')
+    act('previewIcon:2')
+    expect(p.locator('[data-act=pinIcon]')).to_have_count(0)
+    act('previewIcon:0')
+    for n,key in enumerate(['pinRequested','pinUpdated','pinUnavailable','tryAgain'],1):
+        ev('v=>window.pinResult=v',key)
+        act('pinIcon')
+        assert ev('window.pinCount')==n and ev("$('toast').textContent===tr(pinResult)")
     act('close');act('haptics');ev('wheelTick()');assert not ev('!!window.ticks')
     act('haptics');assert ev('window.ticks')==1
     act('status')
